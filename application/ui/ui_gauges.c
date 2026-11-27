@@ -404,6 +404,7 @@ static void _load_gauge(int32_t min_val, int32_t max_val, const char* primary_lb
 	uint8_t major_tick_interval = num_visible_ticks / num_major_ticks;
 	if (num_visible_ticks % num_major_ticks != 0) { major_tick_interval++; }
 	lv_obj_t* visible_gauge = ui_helpers_create_gauge(_gauge_scr, num_visible_ticks, major_tick_interval, span, start, NULL);
+	lv_obj_move_background(visible_gauge);
 	//lv_obj_set_style_arc_width(visible_gauge, 0, LV_PART_MAIN);
 	//lv_obj_set_style_line_width(visible_gauge, 0, LV_PART_INDICATOR);
 	//lv_obj_set_style_line_width(visible_gauge, 0, LV_PART_ITEMS);
@@ -1151,15 +1152,18 @@ void ui_gauges_set_gauge_value(float val, uint8_t idx)
 	}
 	float mapped_val = (val - prv_gauge_min[idx]) * (PRV_HIDDEN_GAUGE_TOTAL_TICKS - 0) / (prv_gauge_max[idx] - prv_gauge_min[idx]) + 0;
 	lv_scale_set_line_needle_value(_gauge[idx], _gauge_needle[idx], 200, (int32_t)roundf(mapped_val));
-	if (abs(prv_gauge_max[idx] - prv_gauge_min[idx]) < 10)
+	if (val < 10)
 	{
 		lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.2f", val);
+		return;
 	}
-	else
+	if (val < 100)
 	{
 		lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.1f", val);
+		return;
 	}
-
+	lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.0f", val);
+	return;
 }
 
 void ui_gauges_create_gauge_checkbox(const char* name)
