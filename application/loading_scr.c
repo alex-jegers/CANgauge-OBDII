@@ -7,7 +7,7 @@
 #include "ui/ui_loading_scr.h"
 #include "gauges.h"
 #include "cangauge.h"   //All the kernel files.
-#include "system/can/can_transmitter.h"
+#include "can/can_transmitter.h"
 #include "version.h"
 #include <stdio.h>
 
@@ -45,7 +45,7 @@ static void prv_cg_obd_init_task(void* args)
 	prv_cg_obd_init_timer = xTimerCreate("CG_OBD_INIT", pdMS_TO_TICKS(PRV_CG_OBD_INIT_TIMER_DURATION_MS), pdFALSE, NULL, prv_cg_obd_init_timer_cb);
 
 	/* Start the CAN receiver task. */
-	assert( can_uds_run() == pdPASS );
+	assert( can_obd_run() == pdPASS );
 
 	if (prv_cg_obd_init_timer != NULL)
 	{
@@ -102,7 +102,7 @@ static void prv_cg_obd_init_task(void* args)
     prv_update_units();
     
 	/* Wait for the CAN controller to initialize. */
-	if (!app_can_controller_is_init( pdMS_TO_TICKS(10000) ) )
+	if (!can_obd_is_init( pdMS_TO_TICKS(10000) ) )
 	{
 		error_show_msgbox("Error: UDS driver timeout.");
 	}
@@ -337,7 +337,7 @@ static void prv_numberpad_closed_cb(lv_event_t* e)
 
 static void prv_low_power_mode_cb()
 {
-	can_transmit_stop(pdMS_TO_TICKS(1000));
+	can_transmit_delete_task(FDCAN1);
 	file_mngr_stop();
 	system_blink_stop();
 	lv_port_stop(1000);
@@ -371,19 +371,19 @@ static void prv_update_units()
 	/* If the units are something other than the default, update them in the CAN UDS array. */
 	if (strcmp(pressure_units, "kPa"))
 	{
-		can_uds_change_pressure_units(pressure_units);
+		can_obd_change_pressure_units(pressure_units);
 	}
 	if (strcmp(temperature_units, "C"))
 	{
-		can_uds_change_temperature_units(temperature_units);
+		can_obd_change_temperature_units(temperature_units);
 	}
 	if (strcmp(speed_units, "kph"))
 	{
-		can_uds_change_speed_units(speed_units);
+		can_obd_change_speed_units(speed_units);
 	}
 	if (strcmp(torque_units, "Nm"))
 	{
-		can_uds_change_torque_units(torque_units);
+		can_obd_change_torque_units(torque_units);
 	}
 
 }

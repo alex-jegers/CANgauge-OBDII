@@ -8,7 +8,7 @@ extern "C" {
 
 /**********     INCLUDES        **********/
 #include "cangauge.h"
-#include "system/can/can_uds.h"
+#include "can/can_obd.h"
 
 /**********     TYPEDEFS         **********/
 typedef enum
@@ -20,7 +20,7 @@ typedef enum
 
 typedef struct
 {
-	saej1979_current_data_t* data[4];
+	can_obd_current_data_t* data[4];
 	uint32_t period_ms;
 	bool run;
 	TaskHandle_t task_handle;
@@ -42,7 +42,7 @@ typedef struct
  */
 bool data_logger_start_recording(data_logger_handle_t* handle);
 void data_logger_stop_recording(data_logger_handle_t* hndl);
-void data_logger_set_data(data_logger_handle_t* hndl, saej1979_current_data_t* data_to_record[4]);
+void data_logger_set_data(data_logger_handle_t* hndl, can_obd_current_data_t* data_to_record[4]);
 void data_logger_set_period(data_logger_handle_t* hndl, uint32_t period_ms);
 void data_logger_set_error_cb(data_logger_handle_t* hndl, void (*func)(data_logger_error_code_t ec));
 bool data_logger_recording(data_logger_handle_t* hndl);

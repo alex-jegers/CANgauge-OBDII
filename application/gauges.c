@@ -1,6 +1,6 @@
 /**********     INCLUDES        **********/
 #include "gauges.h"
-#include "system/can/can_uds.h"
+#include "can/can_obd.h"
 #include "application/data_logger.h"
 #include "system/error_handler.h"
 #include "ui/ui_gauges.h"
@@ -17,7 +17,7 @@
 /**********		STATIC VARIABLES		**********/
 static TaskHandle_t prv_gauges_task_handle;
 static EventGroupHandle_t prv_event_group = NULL;
-static saej1979_current_data_t* active_param[4] = { NULL, NULL, NULL, NULL };
+static can_obd_current_data_t* active_param[4] = { NULL, NULL, NULL, NULL };
 static data_logger_handle_t prv_data_logger_handle;
 
 /**********		STATIC FUNCTION DECLRATIONS		**********/
@@ -55,7 +55,7 @@ static void prv_task_gauges()
 	vTaskPrioritySet(NULL, 2);
 
 
-	bool found_car = can_uds_get_query_can_id();
+	bool found_car = can_obd_get_query_can_id();
 
 	if (found_car == true)
 	{
@@ -69,14 +69,14 @@ static void prv_task_gauges()
 	}
 
 	/* Print out bus info, for debugging. */
-	unsigned int avail_pids_1 = can_uds_get_raw_current_data(0x00, 0, 4);
-	unsigned int avail_pids_2 = can_uds_get_raw_current_data(0x20, 0, 4);
-	unsigned int avail_pids_3 = can_uds_get_raw_current_data(0x40, 0, 4);
-	unsigned int avail_pids_4 = can_uds_get_raw_current_data(0x60, 0, 4);
-	unsigned int avail_pids_5 = can_uds_get_raw_current_data(0x80, 0, 4);
-	unsigned int info_type_1 = can_uds_get_raw_infotype_data(0x00, 0, 4);
-	unsigned int info_type_2 = can_uds_get_raw_infotype_data(0x20, 0, 4);
-	uint32_t can_id = can_uds_get_response_can_id();
+	unsigned int avail_pids_1 = can_obd_get_raw_current_data(0x00, 0, 4);
+	unsigned int avail_pids_2 = can_obd_get_raw_current_data(0x20, 0, 4);
+	unsigned int avail_pids_3 = can_obd_get_raw_current_data(0x40, 0, 4);
+	unsigned int avail_pids_4 = can_obd_get_raw_current_data(0x60, 0, 4);
+	unsigned int avail_pids_5 = can_obd_get_raw_current_data(0x80, 0, 4);
+	unsigned int info_type_1 = can_obd_get_raw_infotype_data(0x00, 0, 4);
+	unsigned int info_type_2 = can_obd_get_raw_infotype_data(0x20, 0, 4);
+	uint32_t can_id = can_obd_get_response_can_id();
 	uint32_t rx_ecr = can_get_rx_error_counter(FDCAN1);
 	uint32_t tx_ecr = can_get_tx_error_counter(FDCAN1);
 	can_error_code_t ec = can_get_last_error_code(FDCAN1);
@@ -164,7 +164,7 @@ static void prv_task_gauges()
 				uint8_t current_pid = active_param[d]->pid_code;
 				uint8_t num_params = active_param[d]->data_bytes;
 				uint8_t first_byte = active_param[d]->first_byte;
-				uint32_t raw_value = can_uds_get_raw_current_data(current_pid, first_byte, num_params);
+				uint32_t raw_value = can_obd_get_raw_current_data(current_pid, first_byte, num_params);
 
 				float scale = active_param[d]->scale;
 				float offset = active_param[d]->offset;
@@ -197,7 +197,7 @@ static void prv_create_gauge_select_btns()
 {
 	for (uint8_t i = 0; i < 176; i++)
 	{
-		saej1979_current_data_t* y = saej1979_get_current_data_lut_by_pid(i);
+		can_obd_current_data_t* y = can_obd_get_current_data_by_pid(i);
 		if ((y->available == true) && ((y->min != y->max) || (y->nested != NULL)))
 		{
 			const char* txt;
@@ -207,7 +207,7 @@ static void prv_create_gauge_select_btns()
 				/* If it is, cycle through its parameters. */
 				for (uint8_t idx = 0; idx < 8; idx++)
 				{
-					saej1979_current_data_t* x = y->nested[idx];
+					can_obd_current_data_t* x = y->nested[idx];
 					if (x == NULL) { continue; }
 					if (x->available)
 					{
@@ -237,7 +237,7 @@ static void prv_save_vin_to_file()
 	memset(vin, 0, 18);
 	for (uint8_t i = 0; i < 17; i++)
 	{
-		vin[i] = (char)can_uds_get_raw_infotype_data(0x2, i + 1, 1);
+		vin[i] = (char)can_obd_get_raw_infotype_data(0x2, i + 1, 1);
 	}
 	file_mngr_save_vin_to_file(vin);
 }
@@ -245,7 +245,7 @@ static void prv_save_vin_to_file()
 static void prv_gauge_event_cb(lv_event_t* e)
 {
 	/* Stop transmitting the requestor on CAN. */
-	can_uds_stop_query();
+	can_obd_stop_query();
 	xEventGroupClearBits(prv_event_group, EVENT_BITS_QUERY_TRANSMITTING);
 
 	/* Write to the save state file. */
@@ -269,7 +269,7 @@ static uint8_t prv_load_gauges(char* str[4], uint8_t num_gauges)
 		const char *txt = str[g];
 		for (uint8_t i = 0; i < 176; i++)
 		{
-			saej1979_current_data_t *x = saej1979_get_current_data_lut_by_pid(i);
+			can_obd_current_data_t *x = can_obd_get_current_data_by_pid(i);
 
 			/* Check to see if this PID is supported on the current platform.
 			 * If it's not, we dont need to check if it's a match so go to the
@@ -285,7 +285,7 @@ static uint8_t prv_load_gauges(char* str[4], uint8_t num_gauges)
 				/* Cycle through the nested parameters. */
 				for (uint8_t idx = 0; idx < 8; idx++)
 				{
-					saej1979_current_data_t* nested_x = x->nested[idx];
+					can_obd_current_data_t* nested_x = x->nested[idx];
 					if (nested_x == NULL) { continue; }
 					/* Check to see if the current data element matches the label
 					 * and set x equal to the nested element if it does. */
@@ -337,7 +337,7 @@ static uint8_t prv_load_gauges(char* str[4], uint8_t num_gauges)
 	uint8_t pid3 = (active_param[3] == NULL) ? 0 : active_param[3]->pid_code;
 
 	/* Check if anything is being transmitted and set the transmitting event bits if there is. */
-	if (can_uds_set_current_data_query(pid0, pid1, pid2, pid3))
+	if (can_obd_set_current_data_query(pid0, pid1, pid2, pid3))
 	{
 		xEventGroupSetBits(prv_event_group, EVENT_BITS_QUERY_TRANSMITTING);
 	}
@@ -370,7 +370,7 @@ static void prv_gauge_view_btn_cb(lv_event_t* e)
 	}
 
 	/* Zero out the active_param array. */
-	memset(&active_param, 0, sizeof(saej1979_current_data_t*) * 4);
+	memset(&active_param, 0, sizeof(can_obd_current_data_t*) * 4);
 
 	/* Start a string that we can write to the config file that saves what gauges are displayed. */
 	char* str[4];
@@ -523,7 +523,7 @@ static void prv_data_logger_error_cb(data_logger_error_code_t code)
 static void prv_low_power_mode_cb()
 {
 	app_gauges_stop();
-	can_uds_stop(pdMS_TO_TICKS(1000));
+	can_obd_stop(pdMS_TO_TICKS(1000));
 	data_logger_stop_recording(&prv_data_logger_handle);
 	while (data_logger_recording(&prv_data_logger_handle)) {}	//Do nothing while we wait for the handle to finish its recording.
 

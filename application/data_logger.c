@@ -144,7 +144,7 @@ void prv_data_logger_task_function(void* data_logger_info_struct_ptr)
 			float scale = hndl->data[i]->scale;
 			float offset = hndl->data[i]->offset;
 
-			uint32_t raw_data = can_uds_get_raw_current_data(pid, first_byte, data_bytes);	// Get the raw data.
+			uint32_t raw_data = can_obd_get_raw_current_data(pid, first_byte, data_bytes);	// Get the raw data.
 			float processed_data = (raw_data * scale) + offset;								// Calculate the actual value.
 			data_arr[(row * number_of_columns) + (i + 1)] = processed_data;					// Save it into the data array. Adding 1 to i because time has to go in the first column. This equation is ((row * columns) + column)
 		}
@@ -224,9 +224,9 @@ void data_logger_stop_recording(data_logger_handle_t* hndl)
 	hndl->run = false;
 }
 
-void data_logger_set_data(data_logger_handle_t* hndl, saej1979_current_data_t* data_to_record[4])
+void data_logger_set_data(data_logger_handle_t* hndl, can_obd_current_data_t* data_to_record[4])
 {
-	memcpy(hndl->data, data_to_record, sizeof(saej1979_current_data_t*) * 4);
+	memcpy(hndl->data, data_to_record, sizeof(can_obd_current_data_t*) * 4);
 }
 void data_logger_set_period(data_logger_handle_t* hndl, uint32_t period_ms)
 {

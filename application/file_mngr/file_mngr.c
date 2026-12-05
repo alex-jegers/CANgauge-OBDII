@@ -1,6 +1,6 @@
 /**********     INCLUDES        **********/
 #include "file_mngr.h"
-#include "system/can/can_uds.h"		//TODO: Change how file_mngr_save_vin_to_file works so i dont have to include this.
+#include "can/can_obd.h"		//TODO: Change how file_mngr_save_vin_to_file works so i dont have to include this.
 #include "ui/ui_graph.h"
 
 /**********     TYPEDEFS         **********/
@@ -668,11 +668,11 @@ FRESULT file_mngr_save_vin_to_file(char* vin)
 	char* save_str = calloc(alloc_length, 1);
 	for (uint8_t i = 0; i < 6; i++)
 	{
-		avail_pids_current_data[i] = can_uds_get_raw_current_data(0x20 * i, 0, 4);
+		avail_pids_current_data[i] = can_obd_get_raw_current_data(0x20 * i, 0, 4);
 	}
 	for (uint8_t i = 0; i < 4; i++)
 	{
-		avail_pids_info_type[i] = can_uds_get_raw_infotype_data(0x20 * i, 0, 4);
+		avail_pids_info_type[i] = can_obd_get_raw_infotype_data(0x20 * i, 0, 4);
 	}
 	uint32_t str_len = sprintf(save_str, "%s,0x%X,0x%X,0x%X,0x%X,0x%X,0x%X,0x%X,0x%X,0x%X,0x%X,\n",
 								vin, avail_pids_current_data[0], avail_pids_current_data[1],
