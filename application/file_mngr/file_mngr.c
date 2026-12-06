@@ -658,7 +658,7 @@ FRESULT file_mngr_save_vin_to_file(char* vin)
 	if (strlen(vin) != 17)
 	{
 		assert( lv_port_take_lvgl_mutex(500) );
-		lv_obj_t* msg_box = ui_helpers_show_msgbox("No VIN found. Nothing to save.", NULL, NULL);
+		//lv_obj_t* msg_box = ui_helpers_show_msgbox("No VIN found. Nothing to save.", NULL, NULL);
 		ui_helpers_add_msgbox_close_btn(msg_box, NULL);
 		lv_port_give_lvgl_mutex();
 		return FR_DISK_ERR;
