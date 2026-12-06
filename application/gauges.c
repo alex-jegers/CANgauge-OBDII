@@ -63,7 +63,7 @@ static void prv_task_gauges()
 	}
 	else
 	{
-		error_show_msgbox("No UDS on CAN interface found. Make sure OBD II connection is good and ignition is on.\n\nContact support at support@can-gauge.com");
+		error_show_msgbox("No OBDonCAN network found. Make sure OBD II connection is good and ignition is on.\n\nContact support at support@can-gauge.com");
 		prv_gauges_task_handle = NULL;
 		vTaskDelete(NULL);
 	}
