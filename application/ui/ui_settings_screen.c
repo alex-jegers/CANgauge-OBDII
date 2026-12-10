@@ -8,11 +8,11 @@
  */
 
 /**********     INCLUDES        **********/
-#include "settings_screen.h"
 #include "ui_helpers/ui_helpers.h"
 #include "ui_helpers/fonts/cg_fonts.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <ui/ui_settings_screen.h>
 
 #if defined(__has_include)
 #if __has_include("version.h")

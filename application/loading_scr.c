@@ -5,14 +5,13 @@
 #include "ui/ui_settings.h"
 #include "ui/ui_graph.h"
 #include "ui/ui_loading_scr.h"
-#include "ui/settings_screen.h"
 #include "ui/ui_parent.h"
 #include "gauges.h"
 #include "cangauge.h"   //All the kernel files.
 #include "can/can_transmitter.h"
 #include "version.h"
 #include <stdio.h>
-
+#include "ui/ui_settings_screen.h"
 /**********     TYPEDEFS         **********/
 
 /**********     DEFINES         **********/
