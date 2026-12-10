@@ -30,7 +30,7 @@ extern "C" {
  *      params:
  *      returns:
  */
-void ui_graph_init();
+void ui_graph_init(lv_obj_t* parent);
 void ui_graph_set_timebase(uint32_t max_ms, uint32_t increment_ms);
 
 uint32_t ui_graph_get_number_of_list_items();

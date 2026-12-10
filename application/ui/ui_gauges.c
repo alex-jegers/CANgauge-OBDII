@@ -335,14 +335,6 @@ static void prv_gauge_pressed_hanlder(lv_event_t* e)
 	}
 }
 
-static void _scr_load_handler(lv_event_t* e)
-{
-	if (_scr_load_cb != NULL)
-	{
-		_scr_load_cb(e);
-	}
-}
-
 static void _gauge_anim_map(void* obj, int32_t val)
 {
 	//ui_gauges_set_gauge_value((float)val / _gauge_scaling_factor);
@@ -1033,29 +1025,20 @@ void ui_gauges_load()
 {
 	if (prv_is_init == false)
 	{
-		ui_gauges_init();
+		return;
 	}
 	lv_scr_load(prv_main_scr);
 	lv_obj_remove_event(prv_main_scr, 0);
 }
 
-void ui_gauges_init()
+void ui_gauges_init(lv_obj_t* parent)
 {
 	if (prv_is_init)
 	{
 		return;	//Already created all the object, dont need to again.
 	}
 	/*MAIN SCREEN.*/
-	prv_main_scr = lv_obj_create(NULL);
-	lv_obj_set_style_bg_color(prv_main_scr, UI_COLOR_BLACK, LV_STATE_DEFAULT);
-	lv_obj_set_layout(prv_main_scr, LV_LAYOUT_FLEX);
-	lv_obj_set_flex_flow(prv_main_scr, LV_FLEX_FLOW_ROW);
-	lv_obj_set_flex_align(prv_main_scr, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_EVENLY);
-	lv_obj_set_style_pad_top(prv_main_scr, 70, LV_STATE_DEFAULT);
-	lv_obj_set_style_pad_bottom(prv_main_scr, 70, LV_STATE_DEFAULT);
-	lv_obj_set_scroll_snap_x(prv_main_scr, LV_SCROLL_SNAP_CENTER);
-	lv_obj_set_scroll_dir(prv_main_scr, LV_DIR_HOR);
-	lv_obj_set_scrollbar_mode(prv_main_scr, LV_SCROLLBAR_MODE_OFF);
+	prv_main_scr = parent;
 
 	/*CHECKBOXES CONTAINER. (page 1)*/
 	prv_gauge_select_btn_container = lv_obj_create(prv_main_scr);
@@ -1065,25 +1048,13 @@ void ui_gauges_init()
 	lv_obj_set_style_pad_right(prv_gauge_select_btn_container, 40, LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_left(prv_gauge_select_btn_container, 40, LV_STATE_DEFAULT);
 	lv_obj_set_style_bg_color(prv_gauge_select_btn_container, UI_COLOR_BLACK, LV_STATE_DEFAULT);
+	lv_obj_set_style_border_color(prv_gauge_select_btn_container, UI_COLOR_RED, 2);
 	lv_obj_set_style_border_width(prv_gauge_select_btn_container, 0, LV_STATE_DEFAULT);
 	lv_obj_set_layout(prv_gauge_select_btn_container, LV_LAYOUT_FLEX);
 	lv_obj_set_flex_flow(prv_gauge_select_btn_container, LV_FLEX_FLOW_COLUMN);
 	lv_obj_set_flex_align(prv_gauge_select_btn_container, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_SPACE_EVENLY);
 	lv_obj_set_scroll_dir(prv_gauge_select_btn_container, LV_DIR_VER);
 	lv_obj_set_scrollbar_mode(prv_gauge_select_btn_container, LV_SCROLLBAR_MODE_OFF);
-
-	/*OPTIONS BUTTON CONTAINER. (page 2)*/
-	prv_options_btn_container = lv_obj_create(prv_main_scr);
-	lv_obj_set_size(prv_options_btn_container, 400, 480);
-	lv_obj_set_style_bg_color(prv_options_btn_container, UI_COLOR_BLACK, LV_STATE_DEFAULT);
-	lv_obj_set_style_border_width(prv_options_btn_container, 0, LV_STATE_DEFAULT);
-	lv_obj_set_layout(prv_options_btn_container, LV_LAYOUT_FLEX);
-	lv_obj_set_flex_flow(prv_options_btn_container, LV_FLEX_FLOW_COLUMN);
-	lv_obj_set_flex_align(prv_options_btn_container, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_EVENLY);
-	lv_obj_set_scroll_dir(prv_options_btn_container, LV_DIR_VER);
-
-	/*GRAPH AND FILE MANAGEMENT CONTAINER. (page 3).*/
-	prv_graph_container = lv_obj_create(prv_main_scr);
 
 	/* HEADER LOGO. */
 	lv_obj_t* logo_container = lv_obj_create(prv_gauge_select_btn_container);
@@ -1134,9 +1105,6 @@ void ui_gauges_init()
 	/* GAUGE SCREEN. */
 	_gauge_scr = lv_obj_create(NULL);
 	lv_obj_set_style_bg_color(_gauge_scr, UI_COLOR_BLACK, LV_PART_MAIN);
-
-	/*Bind the controls and event function handlers.*/
-	lv_obj_add_event(prv_main_scr, _scr_load_handler, LV_EVENT_SCREEN_LOAD_START, NULL);
 
 	prv_is_init = true;
 

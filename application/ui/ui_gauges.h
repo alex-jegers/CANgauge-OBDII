@@ -18,7 +18,7 @@ LV_IMAGE_DECLARE(cangauge_logo_header);
 
 /**********		GLOBAL FUNCTION DECLRATIONS		**********/
 void ui_gauges_load();
-void ui_gauges_init();
+void ui_gauges_init(lv_obj_t* parent);
 void ui_gauges_delete();		//Delete all the ui elements.
 /**
 * ui_gauge_set_gauge_value

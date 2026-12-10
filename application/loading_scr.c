@@ -5,6 +5,8 @@
 #include "ui/ui_settings.h"
 #include "ui/ui_graph.h"
 #include "ui/ui_loading_scr.h"
+#include "ui/settings_screen.h"
+#include "ui/ui_parent.h"
 #include "gauges.h"
 #include "cangauge.h"   //All the kernel files.
 #include "can/can_transmitter.h"
@@ -82,22 +84,22 @@ static void prv_cg_obd_init_task(void* args)
 
     /* Set all the miscellaneous UI interaction callbacks. */
     assert(lv_port_take_lvgl_mutex(portMAX_DELAY));
-    ui_set_brightness_slider_event_cb(prv_brightness_slider_handler);			//The brightness slider is changed (change the screen brightness).
-    ui_set_settings_scr_load_event_cb(prv_update_settings_from_eeprom);			//The settings screen is loaded (recall the screen brightness value and demo mode status).
-    ui_set_save_settings_cb(prv_save_settings_lvgl_cb);							//Start the gauges and CAN tasks again.
-    ui_set_settings_data_trnsf_btn_event_cb(prv_data_trsnf_btn_handler);		//Connect the EEPROM file system to USB.
+    //ui_set_brightness_slider_event_cb(prv_brightness_slider_handler);			//The brightness slider is changed (change the screen brightness).
+    //ui_set_settings_scr_load_event_cb(prv_update_settings_from_eeprom);			//The settings screen is loaded (recall the screen brightness value and demo mode status).
+    //ui_set_save_settings_cb(prv_save_settings_lvgl_cb);							//Start the gauges and CAN tasks again.
+    //ui_set_settings_data_trnsf_btn_event_cb(prv_data_trsnf_btn_handler);		//Connect the EEPROM file system to USB.
     ui_add_refresh_btn_event_cb(prv_refresh_btn_cb);							//The refresh button is pressed (restart the CAN connection.
-    ui_settings_set_restore_defaults_btn_event_cb(prv_restore_defaults_btn_cb);	//Restore defaults button pressed.
-    ui_add_settings_firmware_update_btn_event_cb(btldr_load);					//Update firmware button callback.
-    ui_settings_set_numberpad_closed_cb(prv_numberpad_closed_cb);
-    ui_settings_set_auto_on_th_btn_cb(prv_auto_on_th_btn_handler);
+    //ui_settings_set_restore_defaults_btn_event_cb(prv_restore_defaults_btn_cb);	//Restore defaults button pressed.
+    //ui_add_settings_firmware_update_btn_event_cb(btldr_load);					//Update firmware button callback.
+    //ui_settings_set_numberpad_closed_cb(prv_numberpad_closed_cb);
+    //ui_settings_set_auto_on_th_btn_cb(prv_auto_on_th_btn_handler);
     lv_port_give_lvgl_mutex();
 
     /* Set the low power mode callback. This will run before the device enters low power mode. */
     pwr_monitor_add_low_pwr_mode_cb(prv_low_power_mode_cb);
 
     /* Updates the brightness slider, units dropdown boxes, on/off thresholds, data logging period textbox, etc. */
-    prv_update_settings_from_eeprom();
+    //prv_update_settings_from_eeprom();
 
     prv_update_units();
     
@@ -109,7 +111,7 @@ static void prv_cg_obd_init_task(void* args)
 
     /* Wait for the timer to expire and notify the task then switch to the gauges screen. */
     ulTaskNotifyTakeIndexed(0, true, PRV_CG_OBD_INIT_TIMER_DURATION_MS);
-    ui_gauges_load();
+    ui_parent_load();
     app_gauges_run();
     vTaskDelete(NULL);
 }
@@ -392,10 +394,13 @@ static void prv_update_units()
 void cg_obd_initialize()
 {
 	/* Load the UI. */
-	ui_gauges_init();
-	ui_settings_init();
-	ui_graph_init();
-    ui_loading_scr_init();
+	//Temporarily make the master screen/container here.
+	lv_obj_t* parent = ui_parent_init();
+	ui_gauges_init(parent);
+	ui_settings_screen_create(parent, NULL);
+	ui_graph_init(parent);
+	lv_screen_load(parent);
+	ui_loading_scr_init();
     ui_loading_scr_set_text(PRV_LOADING_SCREEN_TEXT VERSION);
     ui_loading_scr_load();
 

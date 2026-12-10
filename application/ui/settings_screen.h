@@ -79,7 +79,7 @@ typedef struct
 	settings_speed_unit_t    speed_unit;
 	settings_torque_unit_t   torque_unit;
 	uint32_t                 log_period_ms;
-} settings_screen_values_t;
+} ui_settings_screen_values_t;
 
 /**
  * Application hooks. Any member may be NULL.
@@ -95,17 +95,17 @@ typedef struct
 	void (*calibrate_auto_on_off)(void);
 	void (*update_firmware)(void);
 	void (*restore_defaults)(void);
-} settings_screen_cbs_t;
+} ui_settings_screen_cb_t;
 
 /**********		GLOBAL FUNCTION DECLRATIONS		**********/
 /**
  * Build the settings screen. Returns the new screen object (not loaded).
  * cbs must stay valid for the lifetime of the screen (make it static/const).
  */
-lv_obj_t* settings_screen_create(lv_obj_t* parent, const settings_screen_cbs_t* cbs);
+lv_obj_t* ui_settings_screen_create(lv_obj_t* parent, const ui_settings_screen_cb_t* cbs);
 
 /** Refresh every widget from values (e.g. after restore defaults). */
-void settings_screen_set_values(const settings_screen_values_t* values);
+void settings_screen_set_values(const ui_settings_screen_values_t* values);
 
 #ifdef __cplusplus
 } /*extern "C"*/

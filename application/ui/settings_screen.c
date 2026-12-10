@@ -29,7 +29,7 @@
 #define PRV_PAD_BOTTOM          150     /* Lets the last row scroll up to the centre. */
 #define PRV_KB_ROW_TARGET_Y     150     /* Where the log period row sits while the number pad is open. */
 
-#define PRV_FONT_TITLE          (&MuseoModerno_Black_24)
+#define PRV_FONT_TITLE          (&museo_moderno_black_24)
 #define PRV_FONT_SECTION        (&lv_font_montserrat_18)
 #define PRV_FONT_LABEL          (&lv_font_montserrat_20)
 #define PRV_FONT_CTRL           (&lv_font_montserrat_20)
@@ -38,7 +38,7 @@
 #define PRV_TEXT_DIM_OPA        LV_OPA_60		//Opacity of the label that says the brightness percentage.
 
 /**********		STATIC VARIABLES		**********/
-static const settings_screen_cbs_t* prv_cbs = NULL;		//Structure that holds the function call-backs of the UI elements.
+static const ui_settings_screen_cb_t* prv_cbs = NULL;		//Structure that holds the function call-backs of the UI elements.
 
 static lv_obj_t* prv_scr = NULL;
 static lv_obj_t* prv_list = NULL;
@@ -655,7 +655,7 @@ static void prv_restore_confirm_cb(lv_event_t* e)
 }
 
 /**********		GLOBAL FUNCTION DEFINITIONS		**********/
-lv_obj_t* settings_screen_create(lv_obj_t* parent, const settings_screen_cbs_t* cbs)
+lv_obj_t* ui_settings_screen_create(lv_obj_t* parent, const ui_settings_screen_cb_t* cbs)
 {
 	prv_init_styles();
 	prv_cbs = cbs;
@@ -670,7 +670,7 @@ lv_obj_t* settings_screen_create(lv_obj_t* parent, const settings_screen_cbs_t* 
 	/* Scrolling column */
 	prv_list = lv_obj_create(parent);
 	lv_obj_remove_style_all(prv_list);
-	lv_obj_set_size(prv_list, lv_pct(100), lv_pct(100));
+	lv_obj_set_size(prv_list, PRV_SCR_SIZE, PRV_SCR_SIZE);
 	lv_obj_set_flex_flow(prv_list, LV_FLEX_FLOW_COLUMN);
 	lv_obj_set_flex_align(prv_list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_top(prv_list, PRV_PAD_TOP, 0);
@@ -688,7 +688,7 @@ lv_obj_t* settings_screen_create(lv_obj_t* parent, const settings_screen_cbs_t* 
 	prv_create_tools(prv_list);
 
 
-	const settings_screen_values_t defaults =
+	const ui_settings_screen_values_t defaults =
 	{
 		.brightness_pct = 80,
 		.log_period_ms = 100,
@@ -703,7 +703,7 @@ lv_obj_t* settings_screen_create(lv_obj_t* parent, const settings_screen_cbs_t* 
 	return prv_scr;
 }
 
-void settings_screen_set_values(const settings_screen_values_t* values)
+void settings_screen_set_values(const ui_settings_screen_values_t* values)
 {
 	if (prv_scr == NULL || values == NULL)
 	{

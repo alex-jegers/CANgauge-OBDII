@@ -403,9 +403,9 @@ static lv_chart_axis_t prv_get_series_y_axis(lv_chart_series_t* ser)
 }
 
 /**********		GLOBAL FUNCTION DEFINITIONS		**********/
-void ui_graph_init()
+void ui_graph_init(lv_obj_t* parent)
 {
-	prv_main_container = ui_gauges_get_graph_container_obj();
+	prv_main_container = lv_obj_create(parent);
 	lv_obj_set_size(prv_main_container, 460, 480);
 	lv_obj_set_style_bg_color(prv_main_container, UI_COLOR_BLACK, LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(prv_main_container, 0, 0);
