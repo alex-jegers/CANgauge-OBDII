@@ -1,6 +1,7 @@
 /**********     INCLUDES        **********/
 #include "ui_loading_scr.h"
- #include "ui_helpers/ui_helpers.h"
+#include "ui_helpers/ui_helpers.h"
+#include "ui_helpers/fonts/cg_fonts.h"
 #include "lvgl.h"
 /**********     TYPEDEFS         **********/
 
@@ -42,9 +43,13 @@ void ui_loading_scr_init()
     lv_obj_set_style_pad_row(prv_loading_screen, PRV_ROW_PADDING, 0);
  	lv_obj_clear_flag(prv_loading_screen, LV_OBJ_FLAG_SCROLLABLE);
  
-    /* Add the logo image. */
- 	lv_obj_t* logo = lv_image_create(prv_loading_screen);
- 	lv_image_set_src(logo, &cangauge_logo_header);
+    /* Add the logo text. */
+ 	lv_obj_t* logo_text = lv_label_create(prv_loading_screen);
+	lv_obj_center(logo_text);
+	lv_label_set_text(logo_text, "CANgauge");
+	lv_obj_set_style_text_align(logo_text, LV_TEXT_ALIGN_CENTER, 0);
+	lv_obj_set_style_text_color(logo_text, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_font(logo_text, &museo_moderno_black_42, 0);
  
     /* Create the spinner. */
  	lv_obj_t* spinner = lv_spinner_create(prv_loading_screen);

@@ -2,6 +2,7 @@
 #include "ui_gauges.h"
 #include "ui_gauges_prv.h"
 #include "ui_settings.h"
+#include "ui_helpers/fonts/cg_fonts.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1091,9 +1092,16 @@ void ui_gauges_init()
 	lv_obj_set_size(logo_container, lv_pct(100), cangauge_logo_header.header.h);
 	lv_obj_set_style_bg_opa(logo_container, 0, LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(logo_container, 0, LV_STATE_DEFAULT);
-	lv_obj_t* logo = lv_image_create(logo_container);
+	/*lv_obj_t* logo = lv_image_create(logo_container);
 	lv_image_set_src(logo, &cangauge_logo_header);
 	lv_obj_center(logo);
+*/
+	lv_obj_t* logo_text = lv_label_create(logo_container);
+	lv_obj_center(logo_text);
+	lv_label_set_text(logo_text, "CANgauge");
+	lv_obj_set_style_text_align(logo_text, LV_TEXT_ALIGN_CENTER, 0);
+	lv_obj_set_style_text_color(logo_text, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_font(logo_text, &museo_moderno_black_24, 0);
 
 	/* REFRESH BUTTON. */
 	prv_refresh_btn = ui_helpers_create_btn_with_text(prv_gauge_select_btn_container, "Refresh", LV_FONT_DEFAULT);
