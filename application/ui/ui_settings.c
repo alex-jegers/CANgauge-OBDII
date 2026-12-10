@@ -255,6 +255,7 @@ void ui_settings_set_numberpad_closed_cb(lv_event_cb_t func)
 
 bool ui_settings_set_pressure_units_dropdown(char* units_str)
 {
+	if (units_str == NULL) { return false; }
 	int8_t option_index = lv_dropdown_get_option_index(prv_pressure_units_dropdown, units_str);
 	if (option_index == -1)
 	{
@@ -266,6 +267,7 @@ bool ui_settings_set_pressure_units_dropdown(char* units_str)
 
 bool ui_settings_set_temperature_units_dropdown(char* units_str)
 {
+	if (units_str == NULL) { return false; }
 	int8_t option_index = lv_dropdown_get_option_index(prv_temperature_units_dropdown, units_str);
 	if (option_index == -1)
 	{
@@ -277,6 +279,7 @@ bool ui_settings_set_temperature_units_dropdown(char* units_str)
 
 bool ui_settings_set_speed_units_dropdown(char* units_str)
 {
+	if (units_str == NULL) { return false; }
 	int8_t option_index = lv_dropdown_get_option_index(prv_speed_units_dropdown, units_str);
 	if (option_index == -1)
 	{
@@ -288,6 +291,7 @@ bool ui_settings_set_speed_units_dropdown(char* units_str)
 
 bool ui_settings_set_torque_units_dropdown(char* units_str)
 {
+	if (units_str == NULL) { return false; }
 	int8_t option_index = lv_dropdown_get_option_index(prv_torque_units_dropdown, units_str);
 	if (option_index == -1)
 	{
