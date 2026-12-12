@@ -30,12 +30,6 @@
 #define PRV_PAD_BOTTOM          150     /* Lets the last row scroll up to the centre. */
 #define PRV_KB_ROW_TARGET_Y     150     /* Where the log period row sits while the number pad is open. */
 
-#define PRV_FONT_TITLE          (&museo_moderno_black_24)
-#define PRV_FONT_SECTION        (&lv_font_montserrat_18)
-#define PRV_FONT_LABEL          (&lv_font_montserrat_20)
-#define PRV_FONT_CTRL           (&lv_font_montserrat_20)
-#define PRV_FONT_SMALL          (&lv_font_montserrat_16)
-
 #define PRV_TEXT_DIM_OPA        LV_OPA_60		//Opacity of the label that says the brightness percentage.
 
 /**********		STATIC VARIABLES		**********/
@@ -79,12 +73,10 @@ static void prv_create_units(lv_obj_t* parent);
 static void prv_create_logging(lv_obj_t* parent);
 static void prv_create_tools(lv_obj_t* parent);
 static lv_obj_t* prv_create_action_btn(lv_obj_t* parent, const char* text, bool danger);
-static void prv_style_msgbox(lv_obj_t* msgbox);
 static void prv_confirm(const char* text, const char* confirm_text, lv_event_cb_t confirm_cb);
 static void prv_set_log_text(uint32_t ms);
 static void prv_open_number_pad(void);
 static void prv_close_number_pad(void);
-static void prv_msgbox_delete_cb(lv_event_t* e);
 
 static void prv_scr_delete_cb(lv_event_t* e);
 static void prv_brightness_cb(lv_event_t* e);
@@ -128,7 +120,7 @@ static void prv_init_styles(void)
 	lv_style_set_border_color(&prv_style_ctrl, UI_COLOR_DARK_GRAY);
 	lv_style_set_radius(&prv_style_ctrl, LV_RADIUS_CIRCLE);
 	lv_style_set_text_color(&prv_style_ctrl, UI_COLOR_WHITE);
-	lv_style_set_text_font(&prv_style_ctrl, PRV_FONT_CTRL);
+	lv_style_set_text_font(&prv_style_ctrl, UI_STYLES_FONT_CTRL);
 	lv_style_set_pad_left(&prv_style_ctrl, 18);
 	lv_style_set_pad_right(&prv_style_ctrl, 16);
 	lv_style_set_pad_top(&prv_style_ctrl, 10);
@@ -152,7 +144,7 @@ static void prv_init_styles(void)
 	lv_style_set_border_color(&prv_style_dd_list, UI_COLOR_GRAY);
 	lv_style_set_radius(&prv_style_dd_list, 20);
 	lv_style_set_text_color(&prv_style_dd_list, UI_COLOR_WHITE);
-	lv_style_set_text_font(&prv_style_dd_list, PRV_FONT_CTRL);
+	lv_style_set_text_font(&prv_style_dd_list, UI_STYLES_FONT_CTRL);
 	lv_style_set_text_line_space(&prv_style_dd_list, 22);    /* Tall, finger friendly options. */
 	lv_style_set_pad_all(&prv_style_dd_list, 14);
 	lv_style_set_pad_left(&prv_style_dd_list, 18);
@@ -170,7 +162,7 @@ static lv_obj_t* prv_create_section_header(lv_obj_t* parent, const char* text)
 	lv_obj_t* lbl = lv_label_create(parent);
 	lv_label_set_text(lbl, text);
 	lv_obj_set_width(lbl, PRV_ROW_W);
-	lv_obj_set_style_text_font(lbl, PRV_FONT_SECTION, 0);
+	lv_obj_set_style_text_font(lbl, UI_STYLES_FONT_SECTION, 0);
 	lv_obj_set_style_text_color(lbl, UI_COLOR_RED, 0);
 	lv_obj_set_style_text_letter_space(lbl, 2, 0);
 	lv_obj_set_style_pad_left(lbl, 6, 0);
@@ -191,7 +183,7 @@ static lv_obj_t* prv_create_row(lv_obj_t* parent, const char* text)
 
 	lv_obj_t* lbl = lv_label_create(row);
 	lv_label_set_text(lbl, text);
-	lv_obj_set_style_text_font(lbl, PRV_FONT_LABEL, 0);
+	lv_obj_set_style_text_font(lbl, UI_STYLES_FONT_LABEL, 0);
 	lv_obj_set_style_text_color(lbl, UI_COLOR_WHITE, 0);
 	lv_obj_align(lbl, LV_ALIGN_LEFT_MID, 0, 0);
 	return row;
@@ -201,7 +193,7 @@ static void prv_create_header(lv_obj_t* parent)
 {
 	lv_obj_t* title = lv_label_create(parent);
 	lv_label_set_text(title, "Settings");
-	lv_obj_set_style_text_font(title, PRV_FONT_TITLE, 0);
+	lv_obj_set_style_text_font(title, UI_STYLES_FONT_TITLE, 0);
 	lv_obj_set_style_text_color(title, UI_COLOR_WHITE, 0);
 
 	/* Small red accent bar under the title. */
@@ -223,7 +215,7 @@ static void prv_create_brightness(lv_obj_t* parent)
 	lv_obj_align(lv_obj_get_child(row, 0), LV_ALIGN_TOP_LEFT, 0, 10);
 
 	prv_brightness_value_lbl = lv_label_create(row);
-	lv_obj_set_style_text_font(prv_brightness_value_lbl, PRV_FONT_LABEL, 0);
+	lv_obj_set_style_text_font(prv_brightness_value_lbl, UI_STYLES_FONT_LABEL, 0);
 	lv_obj_set_style_text_color(prv_brightness_value_lbl, UI_COLOR_WHITE, 0);
 	lv_obj_set_style_text_opa(prv_brightness_value_lbl, PRV_TEXT_DIM_OPA, 0);
 	lv_obj_align(prv_brightness_value_lbl, LV_ALIGN_TOP_RIGHT, -8, 10);
@@ -271,7 +263,7 @@ static void prv_create_units(lv_obj_t* parent)
 		lv_obj_add_style(dd, &prv_style_ctrl, 0);
 		lv_obj_add_style(dd, &prv_style_ctrl_pressed, LV_STATE_PRESSED);
 		lv_obj_add_style(dd, &prv_style_ctrl_focused, LV_STATE_CHECKED);   /* CHECKED == list open */
-		lv_obj_set_style_text_font(dd, PRV_FONT_SMALL, LV_PART_INDICATOR);
+		lv_obj_set_style_text_font(dd, UI_STYLES_FONT_SMALL, LV_PART_INDICATOR);
 		lv_obj_set_style_text_opa(dd, PRV_TEXT_DIM_OPA, LV_PART_INDICATOR);
 		lv_obj_align(dd, LV_ALIGN_RIGHT_MID, 0, 0);
 
@@ -310,7 +302,7 @@ static void prv_create_logging(lv_obj_t* parent)
 	/* "ms" suffix sits inside the right end of the pill (text area is right-aligned in the row). */
 	lv_obj_t* unit = lv_label_create(row);
 	lv_label_set_text(unit, "ms");
-	lv_obj_set_style_text_font(unit, PRV_FONT_SMALL, 0);
+	lv_obj_set_style_text_font(unit, UI_STYLES_FONT_SMALL, 0);
 	lv_obj_set_style_text_color(unit, UI_COLOR_WHITE, 0);
 	lv_obj_set_style_text_opa(unit, PRV_TEXT_DIM_OPA, 0);
 	lv_obj_set_clickable(unit, false);
@@ -321,7 +313,7 @@ static void prv_create_logging(lv_obj_t* parent)
 
 static lv_obj_t* prv_create_action_btn(lv_obj_t* parent, const char* text, bool danger)
 {
-	lv_obj_t* btn = ui_helpers_create_btn_with_text(parent, text, PRV_FONT_LABEL);
+	lv_obj_t* btn = ui_helpers_create_btn_with_text(parent, text, UI_STYLES_FONT_LABEL);
 	lv_obj_set_width(btn, PRV_ROW_W);
 	lv_obj_set_style_margin_top(btn, 12, 0);
 	lv_obj_set_style_bg_color(btn, UI_COLOR_DARK_GRAY, LV_STATE_PRESSED);
@@ -359,61 +351,14 @@ static void prv_create_tools(lv_obj_t* parent)
 #ifdef VERSION
 	lv_obj_t* ver = lv_label_create(parent);
 	lv_label_set_text(ver, "CANgauge " VERSION);
-	lv_obj_set_style_text_font(ver, PRV_FONT_SECTION, 0);
+	lv_obj_set_style_text_font(ver, UI_STYLES_FONT_SECTION, 0);
 	lv_obj_set_style_text_color(ver, UI_COLOR_WHITE, 0);
 	lv_obj_set_style_text_opa(ver, LV_OPA_40, 0);
 	lv_obj_set_style_margin_top(ver, 18, 0);
 #endif
 }
 
-static void prv_style_msgbox(lv_obj_t* msgbox)
-{
-	lv_obj_set_width(msgbox, 340);
-	lv_obj_center(msgbox);
-	lv_obj_set_style_bg_color(msgbox, UI_COLOR_DARK_GRAY, 0);
-	lv_obj_set_style_bg_opa(msgbox, LV_OPA_COVER, 0);
-	lv_obj_set_style_border_width(msgbox, 2, 0);
-	lv_obj_set_style_border_color(msgbox, UI_COLOR_GRAY, 0);
-	lv_obj_set_style_radius(msgbox, 28, 0);
-	lv_obj_set_style_shadow_width(msgbox, 40, 0);
-	lv_obj_set_style_shadow_color(msgbox, UI_COLOR_TRUE_BLACK, 0);
-	lv_obj_set_style_shadow_opa(msgbox, LV_OPA_COVER, 0);
-	lv_obj_set_style_text_color(msgbox, UI_COLOR_WHITE, 0);
-	lv_obj_set_style_text_font(msgbox, PRV_FONT_LABEL, 0);
-	lv_obj_set_style_pad_all(msgbox, 8, 0);
 
-	lv_obj_t* content = lv_msgbox_get_content(msgbox);
-	lv_obj_set_style_text_align(content, LV_TEXT_ALIGN_CENTER, 0);
-	lv_obj_set_style_pad_all(content, 16, 0);
-
-	lv_obj_t* footer = lv_msgbox_get_footer(msgbox);
-	if (footer != NULL)
-	{
-		lv_obj_set_style_bg_opa(footer, LV_OPA_TRANSP, 0);
-		lv_obj_set_style_border_width(footer, 0, 0);
-		lv_obj_set_style_pad_all(footer, 10, 0);
-		lv_obj_set_style_pad_column(footer, 10, 0);
-		lv_obj_set_height(footer, LV_SIZE_CONTENT);
-		uint32_t cnt = lv_obj_get_child_count(footer);
-		for (uint32_t i = 0; i < cnt; i++)
-		{
-			lv_obj_t* b = lv_obj_get_child(footer, i);
-			lv_obj_set_height(b, 52);
-			lv_obj_set_style_radius(b, LV_RADIUS_CIRCLE, 0);
-			lv_obj_set_style_shadow_width(b, 0, 0);
-			lv_obj_set_style_text_color(b, UI_COLOR_WHITE, 0);
-			lv_obj_set_style_text_font(b, PRV_FONT_LABEL, 0);
-		}
-		/* ui_helpers colors every footer button red; make "Close" the quiet one. */
-		if (cnt > 1)
-		{
-			lv_obj_t* close_btn = lv_obj_get_child(footer, (int32_t)cnt - 1);
-			lv_obj_set_style_bg_color(close_btn, UI_COLOR_BLACK, 0);
-			lv_obj_set_style_border_color(close_btn, UI_COLOR_GRAY, 0);
-			lv_obj_set_style_border_width(close_btn, 2, 0);
-		}
-	}
-}
 
 /** Confirmation dialog built from the ui_helpers message box. */
 static void prv_confirm(const char* text, const char* confirm_text, lv_event_cb_t confirm_cb)
@@ -424,22 +369,8 @@ static void prv_confirm(const char* text, const char* confirm_text, lv_event_cb_
 	}
 	lv_obj_t* msgbox = ui_helpers_show_msgbox(text, confirm_text, confirm_cb);
 	ui_helpers_add_msgbox_close_btn(msgbox, NULL);
-	prv_style_msgbox(msgbox);
+	ui_style_msgbox(msgbox);
 
-	/* Dim + block the screen behind the dialog until it is deleted. */
-	lv_obj_t* top = lv_layer_top();
-	lv_obj_set_style_bg_color(top, UI_COLOR_TRUE_BLACK, 0);
-	lv_obj_set_style_bg_opa(top, LV_OPA_70, 0);
-	lv_obj_set_clickable(top, true);
-	lv_obj_add_event_cb(msgbox, prv_msgbox_delete_cb, LV_EVENT_DELETE, NULL);
-}
-
-static void prv_msgbox_delete_cb(lv_event_t* e)
-{
-	LV_UNUSED(e);
-	lv_obj_t* top = lv_layer_top();
-	lv_obj_set_style_bg_opa(top, LV_OPA_TRANSP, 0);
-	lv_obj_set_clickable(top, false);
 }
 
 /** Close the message box that owns the footer button that sent this event. */
@@ -475,7 +406,7 @@ static void prv_open_number_pad(void)
 	lv_obj_set_style_bg_color(kb, UI_COLOR_GRAY, LV_PART_ITEMS | LV_STATE_PRESSED);
 	lv_obj_set_style_bg_color(kb, UI_COLOR_RED, LV_PART_ITEMS | LV_STATE_CHECKED);
 	lv_obj_set_style_text_color(kb, UI_COLOR_WHITE, LV_PART_ITEMS);
-	lv_obj_set_style_text_font(kb, PRV_FONT_LABEL, LV_PART_ITEMS);
+	lv_obj_set_style_text_font(kb, UI_STYLES_FONT_LABEL, LV_PART_ITEMS);
 	lv_obj_set_style_radius(kb, 14, LV_PART_ITEMS);
 	lv_obj_set_style_border_width(kb, 0, LV_PART_ITEMS);
 	lv_obj_set_style_shadow_width(kb, 0, LV_PART_ITEMS);
@@ -514,7 +445,7 @@ static void prv_close_number_pad(void)
 		prv_log_period_ms = ms;
 		if (prv_cbs != NULL && prv_cbs->log_period_changed != NULL)
 		{
-			prv_cbs->log_period_changed(ms);
+			prv_cbs->log_period_changed();
 		}
 	}
 
@@ -574,7 +505,7 @@ static void prv_unit_cb(lv_event_t* e)
 	settings_unit_kind_t kind = (settings_unit_kind_t)(uintptr_t)lv_event_get_user_data(e);
 	if (prv_cbs != NULL && prv_cbs->unit_changed != NULL)
 	{
-		prv_cbs->unit_changed(kind, lv_dropdown_get_selected(dd));
+		prv_cbs->unit_changed();
 	}
 }
 
@@ -612,8 +543,8 @@ static void prv_data_transfer_cb(lv_event_t* e)
 static void prv_calibrate_cb(lv_event_t* e)
 {
 	LV_UNUSED(e);
-	prv_confirm("Run the auto on/off threshold calibration?\n\nStart with the engine off.",
-				"Start", prv_calibrate_confirm_cb);
+	prv_confirm("Run the auto on/off threshold calibration?\n\nPress Go ~30 seconds after a cold start.",
+				"Go", prv_calibrate_confirm_cb);
 }
 
 static void prv_firmware_cb(lv_event_t* e)
@@ -698,13 +629,13 @@ lv_obj_t* ui_settings_screen_create(lv_obj_t* parent, const ui_settings_screen_c
 		.speed_unit = SETTINGS_SPEED_KPH,
 		.torque_unit = SETTINGS_TORQUE_NM,
 	};
-	settings_screen_set_values(&defaults);
+	ui_settings_screen_set_values(&defaults);
 
 	lv_obj_update_layout(prv_scr);
 	return prv_scr;
 }
 
-void settings_screen_set_values(const ui_settings_screen_values_t* values)
+void ui_settings_screen_set_values(const ui_settings_screen_values_t* values)
 {
 	if (prv_scr == NULL || values == NULL)
 	{
@@ -721,4 +652,16 @@ void settings_screen_set_values(const ui_settings_screen_values_t* values)
 
 	prv_log_period_ms = LV_CLAMP(SETTINGS_LOG_PERIOD_MIN_MS, values->log_period_ms, SETTINGS_LOG_PERIOD_MAX_MS);
 	prv_set_log_text(prv_log_period_ms);
+}
+
+ui_settings_screen_values_t* settings_scr_get_values()
+{
+	static ui_settings_screen_values_t current_values;
+	current_values.brightness_pct = lv_slider_get_value(prv_brightness_slider);
+	current_values.pressure_unit = lv_dropdown_get_selected(prv_unit_dd[SETTINGS_UNIT_PRESSURE]);
+	current_values.temp_unit = lv_dropdown_get_selected(prv_unit_dd[SETTINGS_UNIT_TEMPERATURE]);
+	current_values.speed_unit = lv_dropdown_get_selected(prv_unit_dd[SETTINGS_UNIT_SPEED]);
+	current_values.torque_unit = lv_dropdown_get_selected(prv_unit_dd[SETTINGS_UNIT_TORQUE]);
+	current_values.log_period_ms = prv_log_period_ms;
+	return &current_values;
 }

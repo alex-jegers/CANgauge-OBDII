@@ -88,13 +88,14 @@ typedef struct
  */
 typedef struct
 {
-	void (*brightness_changed)(uint8_t pct);                       /* Live while dragging. */
-	void (*unit_changed)(settings_unit_kind_t kind, uint32_t unit); /* unit = the matching settings_*_unit_t. */
-	void (*log_period_changed)(uint32_t period_ms);                 /* Already clamped to MIN..MAX. */
-	void (*data_transfer)(void);
-	void (*calibrate_auto_on_off)(void);
-	void (*update_firmware)(void);
-	void (*restore_defaults)(void);
+	void (*brightness_changed)(uint8_t pct);                       	//Live while dragging.
+	void (*brightness_slider_released)();						//Triggered when the slider is released.
+	void (*unit_changed)();	// unit = the matching settings_*_unit_t.
+	void (*log_period_changed)();                 // Already clamped to MIN..MAX.
+	void (*data_transfer)();
+	void (*calibrate_auto_on_off)();
+	void (*update_firmware)();
+	void (*restore_defaults)();
 } ui_settings_screen_cb_t;
 
 /**********		GLOBAL FUNCTION DECLRATIONS		**********/
@@ -105,7 +106,9 @@ typedef struct
 lv_obj_t* ui_settings_screen_create(lv_obj_t* parent, const ui_settings_screen_cb_t* cbs);
 
 /** Refresh every widget from values (e.g. after restore defaults). */
-void settings_screen_set_values(const ui_settings_screen_values_t* values);
+void ui_settings_screen_set_values(const ui_settings_screen_values_t* values);
+
+ui_settings_screen_values_t* settings_scr_get_values();
 
 #ifdef __cplusplus
 } /*extern "C"*/

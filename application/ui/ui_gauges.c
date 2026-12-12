@@ -1058,7 +1058,7 @@ void ui_gauges_init(lv_obj_t* parent)
 	lv_obj_t* logo_container = lv_obj_create(prv_gauge_select_btn_container);
 	lv_obj_clear_flag(logo_container, LV_OBJ_FLAG_SCROLLABLE);
 	lv_obj_set_scrollbar_mode(logo_container, LV_SCROLLBAR_MODE_OFF);
-	lv_obj_set_size(logo_container, lv_pct(100), cangauge_logo_header.header.h);
+	lv_obj_set_size(logo_container, lv_pct(100), 50);
 	lv_obj_set_style_bg_opa(logo_container, 0, LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(logo_container, 0, LV_STATE_DEFAULT);
 	/*lv_obj_t* logo = lv_image_create(logo_container);

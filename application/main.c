@@ -8,7 +8,7 @@
 int main(void)
 {
 	/* Configures the clocks to run at full speed in full power mode. */
- 	rcc_main_clock_config();
+  	rcc_main_clock_config();
 
 	/* Initializes the external SDRAM. */
 	fmc_init_sdram();

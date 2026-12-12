@@ -1,5 +1,6 @@
 /**********     INCLUDES        **********/
 #include "loading_scr.h"
+
 #include "applications.h"
 #include "ui/ui_gauges.h"
 #include "ui/ui_settings_screen.h"
@@ -26,17 +27,21 @@ static TaskHandle_t prv_cg_obd_init_task_handle = NULL;
 static TimerHandle_t prv_cg_obd_init_timer = NULL;
 
 /**********		STATIC FUNCTION DECLRATIONS		**********/
-static void prv_brightness_slider_handler(lv_event_t* e);	//Handler for the brightness slider being changed.
+static void prv_cg_obd_init_task(void* args);
+
+static void prv_brightness_slider_handler(uint8_t pct);	//Handler for the brightness slider being changed.
+static void prv_settings_changed_handler();					//Handler for the following: Brightness slider released, any uints dropdown changed, the keypad being closed after editing the data log rate TA.
 static void prv_update_settings_from_eeprom();				//Updates the brightness slider position and unit drop down boxes with the values saved in eeprom.
-static void prv_save_settings_lvgl_cb(lv_event_t* e);       //Saves all the config data to the config file, TODO: make this a background task that can execute outside of the LVGL handler bc it's slow.
+static void prv_settings_saved_cb(FRESULT res);				//Callback from filesys for when the file save for the settings completes.
 static void prv_data_trsnf_btn_handler(lv_event_t* e);
 static void prv_auto_on_th_btn_handler(lv_event_t* e);		//Handler for the auto on threshold button.
 static void prv_save_on_off_thresholds_to_eeprom();			//What the function says.
-static void prv_refresh_btn_cb(lv_event_t* e);			    //Handler for the refresh button being pressed. Just triggers a SW reset.
 static void prv_restore_defaults_btn_cb(lv_event_t* e);	    //Handler for the restore defaults button being pressed. Write the default VIN file and system info.
-static void prv_numberpad_closed_cb(lv_event_t* e);         //Gets the value that is in the data log rate txt box and saves it to the config file.
+
+static void prv_refresh_btn_cb(lv_event_t* e);			    //Handler for the refresh button being pressed. Just triggers a SW reset.
 static void prv_low_power_mode_cb();                        //Call back for when the device is entering low power mode.
 static void prv_update_units();							    //Updates the units for the gauges based on what's in the config file.
+
 static void prv_cg_obd_init_timer_cb(TimerHandle_t timer);  //Just a 3ish second timer to make sure the loading screen has been displayed for long enough.
 
 /**********		STATIC FUNCTION DEFINITIONS		**********/
@@ -115,112 +120,63 @@ static void prv_cg_obd_init_task(void* args)
     vTaskDelete(NULL);
 }
 
+static void prv_brightness_slider_handler(uint8_t pct)
+{
+	uint32_t timer_val = (605 * pct) + 5000;			//Map the slider value of 0 to 100 to 5000 to 65535.
+	timer_set_pwm_duty_cycle(TIM12, timer_val, 1);
+}
+
+static void prv_settings_changed_handler()
+{
+	ui_settings_screen_values_t* settings = settings_scr_get_values();
+
+	/* Before calling to save the file make sure the directory exists. */
+	FILINFO fno;
+	FRESULT res = f_stat(FILE_MNGR_DEVICE_SETTINGS_DIR, &fno);
+	if (res == FR_NO_PATH || res == FR_NO_FILE)
+	{
+		res = f_mkdir(FILE_MNGR_DEVICE_SETTINGS_DIR);
+	}
+	if (res != FR_OK)
+	{
+		lv_obj_t* msgbox = ui_helpers_show_msgbox("ERROR: File sys error in prv_settings_changed_handler.", NULL, NULL);
+		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
+		ui_style_msgbox(msgbox);
+		return;
+	}
+	filesys_save_to_file(settings, sizeof(ui_settings_screen_values_t), "0:/dev/ui_settings.bin", prv_settings_saved_cb);
+}
+
+static void prv_settings_saved_cb(FRESULT res)
+{
+	if (res != FR_OK)
+	{
+		lv_obj_t* msgbox = ui_helpers_show_msgbox("WARN: Failed to save settings.", NULL, NULL);
+		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
+		ui_style_msgbox(msgbox);
+	}
+	else
+	{
+		lv_obj_t* msgbox = ui_helpers_show_msgbox("PASS: Settings saved.", NULL, NULL);
+		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
+		ui_style_msgbox(msgbox);
+	}
+}
+
 static void prv_cg_obd_init_timer_cb(TimerHandle_t timer)
 {
 	xTaskNotifyGiveIndexed(prv_cg_obd_init_task_handle, 0);
 }
 
-static void prv_brightness_slider_handler(lv_event_t* e)
-{
-    lv_obj_t* obj = lv_event_get_target_obj(e);
-    lv_event_code_t code = lv_event_get_code(e);
-
-    if (code == LV_EVENT_VALUE_CHANGED)
-    {
-        uint8_t slider_val = lv_slider_get_value(obj);      //Returns a value between 0 and 100.
-        uint32_t timer_val = (605 * slider_val) + 5000;		//Map the slider value of 0 to 100 to 5000 to 65535.
-        timer_set_pwm_duty_cycle(TIM12, timer_val, 1);
-    }
-
-}
 
 static void prv_update_settings_from_eeprom()
 {
-	char str_buffer[FILE_MNGR_LONGEST_CONFIG_STR_LEN];
-
-	/* Read and set the LCD backlight value. */
-	if (file_mngr_get_config_data("BRIGHTNESS", str_buffer) != 0)
+	ui_settings_screen_values_t* settings = NULL;
+	FRESULT res = filesys_read_from_file(settings, sizeof(ui_settings_screen_values_t), "0:/dev/ui_settings.bin");
+	if (res == FR_OK)
 	{
-		char* split = file_mngr_csv_split(str_buffer, 1);
-		uint32_t backlight_int = atoi(split);
-		if (backlight_int == 0) { backlight_int = 0xFFFF; }		//Never let the brightness be 0 (screen off).
-		timer_set_pwm_duty_cycle(TIM12, backlight_int, 1);
-		uint32_t timer_val = timer_get_pwm_duty_cycle(TIM12, 1);
-		uint32_t slider_val = (timer_val - 5000) / 605;
-		ui_settings_set_brightness_slider_value(slider_val);
+		ui_settings_screen_set_values(settings);
 	}
-
-	/* Set the units dropdowns. */
-	char* units;
-	file_mngr_get_config_data("PRESSURE UNITS", str_buffer);
-	units = file_mngr_csv_split(str_buffer, 1);
-	ui_settings_set_pressure_units_dropdown(units);
-
-	file_mngr_get_config_data("TEMPERATURE UNITS", str_buffer);
-	units = file_mngr_csv_split(str_buffer, 1);
-	ui_settings_set_temperature_units_dropdown(units);
-
-	file_mngr_get_config_data("SPEED UNITS", str_buffer);
-	units = file_mngr_csv_split(str_buffer, 1);
-	ui_settings_set_speed_units_dropdown(units);
-
-	file_mngr_get_config_data("TORQUE UNITS", str_buffer);
-	units = file_mngr_csv_split(str_buffer, 1);
-	ui_settings_set_torque_units_dropdown(units);
-
-	/*Get the data logging rate. */
-	char* data_log_rate_val_str;
-	uint32_t data_log_rate_val_uint = 0;
-	file_mngr_get_config_data("DATA LOG RATE", str_buffer);
-	data_log_rate_val_str = file_mngr_csv_split(str_buffer, 1);
-	data_log_rate_val_uint = strtoul(data_log_rate_val_str, NULL, 10);
-	ui_settings_set_data_logger_rate(data_log_rate_val_uint);
-
-	/* Get the on/off thresholds. */
-	float on_th, off_th;
-	file_mngr_get_config_data("ON THRESHOLD VOLTS", str_buffer);
-	char* val_str = file_mngr_csv_split(str_buffer, 1);
-	on_th = atof(val_str);
-	file_mngr_get_config_data("OFF THRESHOLD VOLTS", str_buffer);
-	val_str = file_mngr_csv_split(str_buffer, 1);
-	off_th = atof(val_str);
-	if ((on_th == 0) || (off_th == 0))
-	{
-		pwr_monitor_set_auto_on_off_th(12.33, 13.34);
-	}
-	else
-	{
-		pwr_monitor_set_auto_on_off_th(off_th, on_th);
-	}
-
-}
-
-static void prv_save_settings_lvgl_cb(lv_event_t* e)
-{
-	/* Write the backlight brigthness data to the config file. */
-	uint32_t timer_val = timer_get_pwm_duty_cycle(TIM12, 1);
-    char config_str[28];
-    sprintf(config_str, "BRIGHTNESS,%lu,\n", timer_val);
-    file_mngr_set_config_data(config_str);
-
-    /* Write the units to the config file. */
-    char uints_str[7];
-    ui_settings_get_pressure_units_dropdown(uints_str);
-    sprintf(config_str, "PRESSURE UNITS,%s,\n", uints_str);
-    file_mngr_set_config_data(config_str);
-
-    ui_settings_get_temperature_units_dropdown(uints_str);
-    sprintf(config_str, "TEMPERATURE UNITS,%s,\n", uints_str);
-    file_mngr_set_config_data(config_str);
-
-    ui_settings_get_speed_units_dropdown(uints_str);
-    sprintf(config_str, "SPEED UNITS,%s,\n", uints_str);
-    file_mngr_set_config_data(config_str);
-
-    ui_settings_get_torque_units_dropdown(uints_str);
-    sprintf(config_str, "TORQUE UNITS,%s,\n", uints_str);
-    file_mngr_set_config_data(config_str);
-
 }
 
 static void prv_data_trsnf_btn_handler(lv_event_t* e)
@@ -328,14 +284,6 @@ static void prv_restore_defaults_btn_cb(lv_event_t* e)
 	}
 }
 
-static void prv_numberpad_closed_cb(lv_event_t* e)
-{
-	uint32_t data_logging_period = ui_settings_get_data_logger_rate();
-    char config_str[25];
-    sprintf(config_str, "DATA LOG RATE,%lu,\n", data_logging_period);
-    file_mngr_set_config_data(config_str);
-}
-
 static void prv_low_power_mode_cb()
 {
 	can_transmit_delete_task(FDCAN1);
@@ -393,15 +341,28 @@ static void prv_update_units()
 void cg_obd_initialize()
 {
 	/* Load the UI. */
-	//Temporarily make the master screen/container here.
+	/* Get the parent object to pass to the sub-module UIs. */
 	lv_obj_t* parent = ui_parent_init();
+
+	/* Call this first so it appears in the first slot of the parent screen. */
 	ui_gauges_init(parent);
-	ui_settings_screen_create(parent, NULL);
+
+	/* Assign the function callbacks for the settings screen and start that up next. */
+	static ui_settings_screen_cb_t cbs;
+	cbs.brightness_changed = prv_brightness_slider_handler;
+	cbs.brightness_slider_released = prv_settings_changed_handler;
+	cbs.unit_changed = prv_settings_changed_handler;
+	cbs.log_period_changed = prv_settings_changed_handler;
+	ui_settings_screen_create(parent, &cbs);
+
+	/* Init the graph screen so it appears third on the parent. */
 	ui_graph_init(parent);
-	lv_screen_load(parent);
+
+	/* Init and load the loading screen UI. */
 	ui_loading_scr_init();
     ui_loading_scr_set_text(PRV_LOADING_SCREEN_TEXT VERSION);
     ui_loading_scr_load();
 
+	/* Start the loading task. */
     xTaskCreate(prv_cg_obd_init_task, "CG_OBD_INIT", 2000 / 4, NULL, 1, &prv_cg_obd_init_task_handle);
 }
