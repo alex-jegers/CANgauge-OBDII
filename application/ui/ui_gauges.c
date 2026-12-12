@@ -1,7 +1,5 @@
 /**********     INCLUDES        **********/
 #include "ui_gauges.h"
-#include "ui_gauges_prv.h"
-#include "ui_settings.h"
 #include "ui_helpers/fonts/cg_fonts.h"
 #include <stdbool.h>
 #include <stdio.h>

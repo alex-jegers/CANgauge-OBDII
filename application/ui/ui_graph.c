@@ -1,7 +1,6 @@
 /**********     INCLUDES        **********/
 #include "lvgl.h"
 #include "src/widgets/chart/lv_chart_private.h"
-#include "ui_gauges_prv.h"
 #include "ui_graph.h"
 #include "ui_helpers/ui_helpers.h"
 #include <math.h>
