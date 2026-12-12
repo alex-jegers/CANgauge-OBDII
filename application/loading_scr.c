@@ -6,6 +6,7 @@
 #include "ui/ui_graph.h"
 #include "ui/ui_loading_scr.h"
 #include "ui/ui_parent.h"
+#include "ui/ui_styles.h"
 #include "cangauge.h"   //All the kernel files.
 
 #include "version.h"
