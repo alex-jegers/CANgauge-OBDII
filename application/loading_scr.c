@@ -83,7 +83,7 @@ static void prv_cg_obd_init_task(void* args)
 	}
 	if (res != FR_OK)
 	{
-		lv_obj_t* msgbox = ui_helpers_show_msgbox("ERROR: File sys error in prv_settings_changed_handler.", NULL, NULL);
+		lv_obj_t* msgbox = ui_helpers_show_msgbox("ERROR: File sys error in prv_cg_obd_init_task.", NULL, NULL);
 		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
 		ui_style_msgbox(msgbox);
 	}
@@ -106,15 +106,11 @@ static void prv_cg_obd_init_task(void* args)
 	pwr_monitor_add_low_pwr_mode_cb((void(*))file_mngr_stop);
 
 	/* Update the settings screen menu items with what is saved in EEPROM. */
-	prv_get_settings_scr_values_from_eeprom();
+	prv_get_settings_scr_values_from_eeprom();		//This populates the UI.
+	prv_update_units();								//This brings the OBD II module up to date with whatever is in the UI.
 
 	/* Read and set the on/off thresholds in power monitor. */
 	prv_get_on_off_thresholds_from_eeprom();
-
-    /* Set all the miscellaneous UI interaction callbacks. */
-    assert(lv_port_take_lvgl_mutex(portMAX_DELAY));
-    ui_add_refresh_btn_event_cb(prv_refresh_btn_cb);							//The refresh button is pressed (restart the CAN connection.
-    lv_port_give_lvgl_mutex();
 
     /* Set the low power mode callback. This will run before the device enters low power mode. */
     pwr_monitor_add_low_pwr_mode_cb(prv_low_power_mode_cb);
@@ -234,7 +230,7 @@ static void prv_get_on_off_thresholds_from_eeprom()
 	{
 		pwr_monitor_set_auto_on_off_th(thresholds[0], thresholds[1]);
 	}
-	else
+	else if (res != FR_NO_FILE)
 	{
 		lv_obj_t* msgbox = ui_helpers_show_msgbox("WARN: Failed to load pwr monitor thresholds from NVM.", NULL, NULL);
 		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
@@ -293,45 +289,36 @@ static void prv_low_power_mode_cb()
 
 static void prv_update_units()
 {
-	char buf[25];
-	char* split;
-	char pressure_units[4];
-	char temperature_units[2];
-	char speed_units[4];
-	char torque_units[8];
-
-	file_mngr_get_config_data("PRESSURE UNITS", buf);
-	split = file_mngr_csv_split(buf, 1);
-	strcpy(pressure_units, split);
-
-	file_mngr_get_config_data("TEMPERATURE UNITS", buf);
-	split = file_mngr_csv_split(buf, 1);
-	strcpy(temperature_units, split);
-
-	file_mngr_get_config_data("SPEED UNITS", buf);
-	split = file_mngr_csv_split(buf, 1);
-	strcpy(speed_units, split);
-
-	file_mngr_get_config_data("TORQUE UNITS", buf);
-	split = file_mngr_csv_split(buf, 1);
-	strcpy(torque_units, split);
-
-	/* If the units are something other than the default, update them in the CAN UDS array. */
-	if (strcmp(pressure_units, "kPa"))
+	ui_settings_screen_values_t* settings = settings_scr_get_values();
+	switch (settings->pressure_unit)
 	{
-		can_obd_change_pressure_units(pressure_units);
+		case SETTINGS_PRESSURE_PSI:
+			can_obd_change_pressure_units("PSI");
+			break;
+		case SETTINGS_PRESSURE_BAR:
+			can_obd_change_pressure_units("bar");
+			break;
 	}
-	if (strcmp(temperature_units, "C"))
+
+	switch (settings->temp_unit)
 	{
-		can_obd_change_temperature_units(temperature_units);
+		case SETTINGS_TEMP_F:
+			can_obd_change_temperature_units("F");
+			break;
 	}
-	if (strcmp(speed_units, "kph"))
+
+	switch (settings->speed_unit)
 	{
-		can_obd_change_speed_units(speed_units);
+		case SETTINGS_SPEED_MPH:
+			can_obd_change_speed_units("mph");
+			break;
 	}
-	if (strcmp(torque_units, "Nm"))
+
+	switch (settings->torque_unit)
 	{
-		can_obd_change_torque_units(torque_units);
+		case SETTINGS_TORQUE_LBFT:
+			can_obd_change_torque_units("ft-lbs");
+			break;
 	}
 
 }
@@ -356,6 +343,8 @@ void cg_obd_initialize()
 	cbs.data_transfer_stop = prv_data_trsnf_stop_handler;
 	cbs.calibrate_auto_on_off = prv_auto_on_th_btn_handler;
 	cbs.update_firmware = btldr_load;
+	cbs.restore_defaults = prv_restore_defaults_btn_cb;
+	cbs.refresh = prv_refresh_btn_cb;
 	ui_settings_screen_create(parent, &cbs);
 
 	/* Init the graph screen so it appears third on the parent. */
