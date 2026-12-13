@@ -54,7 +54,6 @@ void ui_gauges_set_scr_load_cb(lv_event_cb_t func);						//When the main screen 
 * @param func A pointer to the function to call on the event.
 */
 void ui_gauges_set_view_btn_cb(lv_event_cb_t func);
-void ui_add_refresh_btn_event_cb(lv_event_cb_t func);					//Refresh the CAN connection.
 
 #ifdef __cplusplus
 } /*extern "C"*/
