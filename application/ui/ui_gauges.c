@@ -8,6 +8,9 @@
 
 /**********		DEFINES		**********/
 #define PRV_HIDDEN_GAUGE_TOTAL_TICKS		300
+#define PRV_LIST_EDGE_MARGIN				20		//Gap in px between the list items and the round screen edge.
+#define PRV_LIST_MAX_LEFT_X					90		//Items never move right of this X, so they leave the screen here.
+#define PRV_LOGO_TOP_Y						30		//Y position of the logo from the top of the screen.
 /**********		EXTERNAL VARIABLE DEFINITIONS		**********/
 
 /**********		STATIC VARIABLES		**********/
@@ -25,11 +28,13 @@ static lv_obj_t* prv_options_btn_container;			//The container that holds the opt
 static lv_obj_t* prv_graph_container;				//Container for data logging data graph and file mgmt.
 static lv_obj_t* prv_view_btn;						//The view button.
 static lv_obj_t* prv_clear_btn;						//The clear button. 
+static lv_obj_t* prv_logo_container;				//The logo, fixed at the top center.
 
 /* Internal Event Handlers */
 static void prv_gauge_select_checkbox_handler(lv_event_t* e);
 static void prv_clear_btn_handler(lv_event_t* e);
 static void prv_gauge_pressed_hanlder(lv_event_t* e);
+static void prv_curve_list_handler(lv_event_t* e);
 
 
 /* External Event Handlers */
@@ -68,6 +73,48 @@ static void _load_gauge(int32_t min_val, int32_t max_val, const char* primary_lb
 
 
 /**********		STATIC FUNCTION DEFINITIONS		**********/
+/* Shifts each item in the list sideways so its left edge follows the round screen. */
+static void prv_curve_list_handler(lv_event_t* e)
+{
+	/**
+	 * These define the constants of the equation of a circle for the checkboxes to follow
+	 * where (x-a)^2 + (y-b)^2 = r^2.
+	 */
+	const float a = 360.0, b = 240.0, r = 320.0;
+
+	lv_obj_t* list = lv_event_get_current_target_obj(e);
+	const int32_t screen_radius = 240;
+
+	for (uint32_t i = 0; i < lv_obj_get_child_count(list); i++)
+	{
+		lv_obj_t* item = lv_obj_get_child(list, i);		//The checkbox or button being moved.
+		if (item == prv_logo_container) { continue; }	//The logo stays put.
+
+		lv_area_t item_area;							//Item position: (x1, y1) top left, (x2, y2) bottom right.
+		lv_obj_get_coords(item, &item_area);
+
+		/*
+		 * Get the midpoint of the object on the y axis. From this calculate where the x
+		 * should be given the constants at the top.
+		 */
+		int32_t half_height = lv_obj_get_height(item) / 2;
+		float midpoint_y = item_area.y1 + half_height;
+		float r_sqr = r * r;
+
+		float distance_y = LV_CLAMP(-r, midpoint_y - b, r);		//Keeps sqrtf() from going negative.
+		int32_t target_x = (int32_t)roundf(a - sqrtf((r * r) - (distance_y * distance_y)));
+
+		/* x1 already includes the old shift, so add the remaining distance to it. */
+		int32_t old_shift = lv_obj_get_style_translate_x(item, LV_PART_MAIN);
+		int32_t new_shift = old_shift + target_x - item_area.x1;
+		if (new_shift != old_shift)
+		{
+			lv_obj_set_style_translate_x(item, new_shift, LV_PART_MAIN);
+		}
+
+	}
+}
+
 static void prv_gauge_select_checkbox_handler(lv_event_t* e)
 {
 	lv_event_code_t event = lv_event_get_code(e);
@@ -93,10 +140,10 @@ static void prv_gauge_select_checkbox_handler(lv_event_t* e)
 		uint8_t num_checked = prv_add_checked_checkbox(checkbox);
 		if (num_checked >= 4)
 		{
-			if (lv_obj_has_flag(checkbox, LV_OBJ_FLAG_CHECKABLE))		//If it's not already deactivated...
+			if (lv_obj_is_checkable(checkbox))		//If it's not already deactivated...
 			{
 				prv_deactivate_all_checkboxes();
-				lv_obj_add_flag(checkbox, LV_OBJ_FLAG_CHECKABLE);			//Add this flag back for just the box that was long pressed.
+				lv_obj_set_checkable(checkbox, true); 			//Add this flag back for just the box that was long pressed.
 				lv_obj_remove_state(checkbox, LV_STATE_CHECKED);			//Make sure it's checked.
 			}
 		}
@@ -140,7 +187,7 @@ static void prv_deactivate_all_checkboxes()
 		/* If it's not checked, disable it.*/
 		if (!lv_obj_has_state(child_checkbox, LV_STATE_CHECKED))
 		{
-			lv_obj_remove_flag(child_checkbox, LV_OBJ_FLAG_CHECKABLE);
+			lv_obj_set_checkable(child_checkbox, false);
 		}
 		child_idx++;
 		child_checkbox = lv_obj_get_child(prv_gauge_select_btn_container, child_idx);
@@ -156,7 +203,7 @@ static void prv_activate_all_checkboxes()
 		/* If the object is a checkbox, make it checkable again.*/
 		if (lv_obj_has_class(child_checkbox, &lv_checkbox_class))
 		{
-			lv_obj_add_flag(child_checkbox, LV_OBJ_FLAG_CHECKABLE);
+			lv_obj_set_checkable(child_checkbox, true);
 		}
 		
 		/* Increment the counter and get the next child object. */
@@ -191,8 +238,8 @@ static void prv_clear_all_checkboxes()
 		/* If the object is a checkbox, clear its state.*/
 		if (lv_obj_has_class(child_checkbox, &lv_checkbox_class))
 		{
-			lv_obj_set_state(child_checkbox, LV_STATE_CHECKED, false);		//Remove the checked state.
-			lv_obj_add_flag(child_checkbox, LV_OBJ_FLAG_CHECKABLE);			//Make it checkable.
+			lv_obj_set_state(child_checkbox, LV_STATE_CHECKED, false);		//Remove the checked state.			
+			lv_obj_set_checkable(child_checkbox, true);	//Make it checkable.
 		}
 
 		/* Increment the counter and get the next child object. */
@@ -342,7 +389,7 @@ static void _load_gauge(int32_t min_val, int32_t max_val, const char* primary_lb
 	if (gauge_idx >= prv_num_gauges) { return; }
 
 	lv_obj_set_scrollbar_mode(_gauge_scr, LV_SCROLLBAR_MODE_OFF);
-	lv_obj_remove_flag(_gauge_scr, LV_OBJ_FLAG_SCROLLABLE);
+	lv_obj_set_scrollable(_gauge_scr, false);
 
 	/* Look up tables for formatting -> [How many gauges total][current gauge index]. */
 	const int32_t span_lut[4][4] = {
@@ -676,7 +723,7 @@ void ui_gauges_init(lv_obj_t* parent)
 	/*CHECKBOXES CONTAINER. (page 1)*/
 	prv_gauge_select_btn_container = lv_obj_create(prv_main_scr);
 	lv_obj_set_size(prv_gauge_select_btn_container, 480, 480);
-	lv_obj_set_style_pad_top(prv_gauge_select_btn_container, 55, LV_STATE_DEFAULT);
+	lv_obj_set_style_pad_top(prv_gauge_select_btn_container, 90, LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_bottom(prv_gauge_select_btn_container, 100, LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_right(prv_gauge_select_btn_container, 40, LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_left(prv_gauge_select_btn_container, 40, LV_STATE_DEFAULT);
@@ -688,24 +735,34 @@ void ui_gauges_init(lv_obj_t* parent)
 	lv_obj_set_flex_align(prv_gauge_select_btn_container, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_SPACE_EVENLY);
 	lv_obj_set_scroll_dir(prv_gauge_select_btn_container, LV_DIR_VER);
 	lv_obj_set_scrollbar_mode(prv_gauge_select_btn_container, LV_SCROLLBAR_MODE_OFF);
+	lv_obj_add_event_cb(prv_gauge_select_btn_container, prv_curve_list_handler, LV_EVENT_SCROLL, NULL);
+	lv_obj_add_event_cb(prv_gauge_select_btn_container, prv_curve_list_handler, LV_EVENT_LAYOUT_CHANGED, NULL);
 
 	/* HEADER LOGO. */
-	lv_obj_t* logo_container = lv_obj_create(prv_gauge_select_btn_container);
-	lv_obj_clear_flag(logo_container, LV_OBJ_FLAG_SCROLLABLE);
-	lv_obj_set_scrollbar_mode(logo_container, LV_SCROLLBAR_MODE_OFF);
-	lv_obj_set_size(logo_container, lv_pct(100), 50);
-	lv_obj_set_style_bg_opa(logo_container, 0, LV_STATE_DEFAULT);
-	lv_obj_set_style_border_width(logo_container, 0, LV_STATE_DEFAULT);
-	/*lv_obj_t* logo = lv_image_create(logo_container);
-	lv_image_set_src(logo, &cangauge_logo_header);
-	lv_obj_center(logo);
-*/
-	lv_obj_t* logo_text = lv_label_create(logo_container);
-	lv_obj_center(logo_text);
+	prv_logo_container = lv_obj_create(prv_gauge_select_btn_container);
+	lv_obj_set_floating(prv_logo_container, true);		//Ignores the flex layout and does not scroll.
+	lv_obj_align(prv_logo_container, LV_ALIGN_TOP_MID, 0, -90);
+	lv_obj_set_scrollable(prv_logo_container, false);
+	lv_obj_set_scrollbar_mode(prv_logo_container, LV_SCROLLBAR_MODE_OFF);
+	lv_obj_set_size(prv_logo_container, 480, 100);
+	lv_obj_set_style_pad_all(prv_logo_container, 0, LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_color(prv_logo_container, UI_COLOR_RED, LV_STATE_DEFAULT);	//Items scroll behind the logo.
+	lv_obj_set_style_bg_opa(prv_logo_container, LV_OPA_COVER, LV_STATE_DEFAULT);
+	lv_obj_set_style_border_width(prv_logo_container, 0, LV_STATE_DEFAULT);
+
+	lv_obj_t* logo_text = lv_label_create(prv_logo_container);
+	lv_obj_t* subtext = lv_label_create(prv_logo_container);
+	lv_obj_align(logo_text, LV_ALIGN_CENTER, 0, -25);
+	lv_obj_align(subtext, LV_ALIGN_CENTER, 0, 5);
 	lv_label_set_text(logo_text, "CANgauge");
+	lv_label_set_text(subtext, "OBDII");
 	lv_obj_set_style_text_align(logo_text, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_style_text_color(logo_text, UI_COLOR_WHITE, 0);
-	lv_obj_set_style_text_font(logo_text, &museo_moderno_black_24, 0);
+	lv_obj_set_style_text_font(logo_text, &museo_moderno_black_28, 0);
+	lv_obj_set_style_text_align(subtext, LV_TEXT_ALIGN_CENTER, 0);
+	lv_obj_set_style_text_color(subtext, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_font(subtext, &museo_moderno_regular_16, 0);
+	lv_obj_set_style_text_opa(subtext, 100, 0);
 
 	/* VIEW BUTTON. */
 	prv_view_btn = ui_helpers_create_btn_with_text(prv_gauge_select_btn_container, "View", LV_FONT_DEFAULT);
@@ -714,7 +771,7 @@ void ui_gauges_init(lv_obj_t* parent)
 	lv_obj_set_style_border_color(prv_view_btn, UI_COLOR_DARK_GRAY, 0);
 	lv_obj_set_style_border_width(prv_view_btn, 2, 0);
 	lv_obj_set_style_radius(prv_view_btn, LV_RADIUS_CIRCLE, 0);
-	lv_obj_set_width(prv_view_btn, lv_pct(100));
+	lv_obj_set_width(prv_view_btn, lv_pct(50));
 
 	/* CLEAR BUTTON. */
 	prv_clear_btn = ui_helpers_create_btn_with_text(prv_gauge_select_btn_container, "Clear", LV_FONT_DEFAULT);
@@ -723,7 +780,7 @@ void ui_gauges_init(lv_obj_t* parent)
 	lv_obj_set_style_border_color(prv_clear_btn, UI_COLOR_DARK_GRAY, 0);
 	lv_obj_set_style_border_width(prv_clear_btn, 2, 0);
 	lv_obj_set_style_radius(prv_clear_btn, LV_RADIUS_CIRCLE, 0);
-	lv_obj_set_width(prv_clear_btn, lv_pct(100));
+	lv_obj_set_width(prv_clear_btn, lv_pct(50));
 	lv_obj_add_event_cb(prv_clear_btn, prv_clear_all_checkboxes, LV_EVENT_SINGLE_CLICKED, NULL);
 
 	/* GAUGE SCREEN. */
@@ -772,9 +829,9 @@ void ui_gauges_create_gauge_checkbox(const char* name)
 	lv_obj_add_event(checkbox, prv_gauge_select_checkbox_handler, LV_EVENT_SINGLE_CLICKED, prv_gauge_select_checkboxes);
 	lv_obj_add_event(checkbox, prv_gauge_select_checkbox_handler, LV_EVENT_DOUBLE_CLICKED, NULL);
 	lv_obj_add_event(checkbox, prv_gauge_select_checkbox_handler, LV_EVENT_LONG_PRESSED, prv_gauge_select_checkboxes);
-	lv_obj_move_foreground(prv_refresh_btn);
 	lv_obj_move_foreground(prv_view_btn);
 	lv_obj_move_foreground(prv_clear_btn);
+	lv_obj_move_foreground(prv_logo_container);	//Keeps the logo drawn above the checkboxes.
 }
 
 void ui_gauges_set_number_of_gauges(uint8_t num_gauges)
