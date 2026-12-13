@@ -97,6 +97,7 @@ typedef struct
 	void (*calibrate_auto_on_off)();
 	void (*update_firmware)();
 	void (*restore_defaults)();
+	void (*refresh)();
 } ui_settings_screen_cb_t;
 
 /**********		GLOBAL FUNCTION DECLRATIONS		**********/

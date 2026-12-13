@@ -83,6 +83,7 @@ static void prv_brightness_cb(lv_event_t* e);
 static void prv_unit_cb(lv_event_t* e);
 static void prv_log_ta_cb(lv_event_t* e);
 static void prv_number_pad_close_async(void* unused);
+static void prv_refresh_cb(lv_event_t* e);
 static void prv_data_transfer_start_cb(lv_event_t* e);
 static void prv_data_transfer_stop_cb(lv_event_t* e);
 static void prv_calibrate_cb(lv_event_t* e);
@@ -343,6 +344,9 @@ static void prv_create_tools(lv_obj_t* parent)
 	lv_obj_set_style_pad_bottom(hdr, 0, 0);
 
 	lv_obj_t* btn;
+	btn = prv_create_action_btn(parent, LV_SYMBOL_REFRESH "   Refresh Device", false);
+	lv_obj_add_event_cb(btn, prv_refresh_cb, LV_EVENT_CLICKED, NULL);
+
 	btn = prv_create_action_btn(parent, LV_SYMBOL_USB "   Data Transfer", false);
 	lv_obj_add_event_cb(btn, prv_data_transfer_start_cb, LV_EVENT_CLICKED, NULL);
 
@@ -542,6 +546,13 @@ static void prv_log_ta_cb(lv_event_t* e)
 	}
 }
 
+static void prv_refresh_cb(lv_event_t* e)
+{
+	if (prv_cbs != NULL && prv_cbs->refresh != NULL)
+	{
+		prv_cbs->refresh();
+	}
+}
 static void prv_data_transfer_start_cb(lv_event_t* e)
 {
 	LV_UNUSED(e);
