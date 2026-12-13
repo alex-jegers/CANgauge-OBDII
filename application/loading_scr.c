@@ -29,15 +29,18 @@ static TimerHandle_t prv_cg_obd_init_timer = NULL;
 /**********		STATIC FUNCTION DECLRATIONS		**********/
 static void prv_cg_obd_init_task(void* args);
 
-static void prv_brightness_slider_handler(uint8_t pct);	//Handler for the brightness slider being changed.
+static void prv_brightness_slider_handler(uint8_t pct);		//Handler for the brightness slider being changed.
 static void prv_settings_changed_handler();					//Handler for the following: Brightness slider released, any uints dropdown changed, the keypad being closed after editing the data log rate TA.
-static void prv_update_settings_from_eeprom();				//Updates the brightness slider position and unit drop down boxes with the values saved in eeprom.
-static void prv_settings_saved_cb(FRESULT res);				//Callback from filesys for when the file save for the settings completes.
-static void prv_data_trsnf_btn_handler(lv_event_t* e);
+static void prv_get_settings_scr_values_from_eeprom();		//Updates the brightness slider position and unit drop down boxes with the values saved in eeprom.
+
+static void prv_file_saved_cb(FRESULT res);					//Callback from filesys for when the file save for the settings completes.
+static void prv_data_trsnf_start_handler();
+static void prv_data_trsnf_stop_handler();
 static void prv_auto_on_th_btn_handler(lv_event_t* e);		//Handler for the auto on threshold button.
 static void prv_save_on_off_thresholds_to_eeprom();			//What the function says.
-static void prv_restore_defaults_btn_cb(lv_event_t* e);	    //Handler for the restore defaults button being pressed. Write the default VIN file and system info.
+static void prv_get_on_off_thresholds_from_eeprom();
 
+static void prv_restore_defaults_btn_cb(lv_event_t* e);	    //Handler for the restore defaults button being pressed. Write the default VIN file and system info.
 static void prv_refresh_btn_cb(lv_event_t* e);			    //Handler for the refresh button being pressed. Just triggers a SW reset.
 static void prv_low_power_mode_cb();                        //Call back for when the device is entering low power mode.
 static void prv_update_units();							    //Updates the units for the gauges based on what's in the config file.
@@ -53,13 +56,15 @@ static void prv_cg_obd_init_task(void* args)
 	/* Start the CAN receiver task. */
 	assert( can_obd_run() == pdPASS );
 
+	/* Start a timer to make sure the loading screen stays visible for a certain amt of time. */
 	if (prv_cg_obd_init_timer != NULL)
 	{
 		xTimerStart(prv_cg_obd_init_timer, 0);
 	}
 
-    /* Try to initialize the EEPROM file system,
-        if it doesnt exist try to create it.
+    /*
+     * Try to initialize the EEPROM file system,
+     * if it doesnt exist try to create it.
      */
     if (sys_mem_init_eeprom_fs() != FR_OK)
 	{
@@ -67,6 +72,20 @@ static void prv_cg_obd_init_task(void* args)
 		{
 			//EEPROM error.
 		}
+	}
+
+    /* Check if the /dev/ directory exists and create it if not. */
+	FILINFO fno;
+	FRESULT res = f_stat(FILE_MNGR_DEVICE_SETTINGS_DIR, &fno);
+	if (res == FR_NO_PATH || res == FR_NO_FILE)
+	{
+		res = f_mkdir(FILE_MNGR_DEVICE_SETTINGS_DIR);
+	}
+	if (res != FR_OK)
+	{
+		lv_obj_t* msgbox = ui_helpers_show_msgbox("ERROR: File sys error in prv_settings_changed_handler.", NULL, NULL);
+		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
+		ui_style_msgbox(msgbox);
 	}
 
     /* Check if the config file exists, if it
@@ -86,17 +105,15 @@ static void prv_cg_obd_init_task(void* args)
 	file_mngr_notify();
 	pwr_monitor_add_low_pwr_mode_cb((void(*))file_mngr_stop);
 
+	/* Update the settings screen menu items with what is saved in EEPROM. */
+	prv_get_settings_scr_values_from_eeprom();
+
+	/* Read and set the on/off thresholds in power monitor. */
+	prv_get_on_off_thresholds_from_eeprom();
+
     /* Set all the miscellaneous UI interaction callbacks. */
     assert(lv_port_take_lvgl_mutex(portMAX_DELAY));
-    //ui_set_brightness_slider_event_cb(prv_brightness_slider_handler);			//The brightness slider is changed (change the screen brightness).
-    //ui_set_settings_scr_load_event_cb(prv_update_settings_from_eeprom);			//The settings screen is loaded (recall the screen brightness value and demo mode status).
-    //ui_set_save_settings_cb(prv_save_settings_lvgl_cb);							//Start the gauges and CAN tasks again.
-    //ui_set_settings_data_trnsf_btn_event_cb(prv_data_trsnf_btn_handler);		//Connect the EEPROM file system to USB.
     ui_add_refresh_btn_event_cb(prv_refresh_btn_cb);							//The refresh button is pressed (restart the CAN connection.
-    //ui_settings_set_restore_defaults_btn_event_cb(prv_restore_defaults_btn_cb);	//Restore defaults button pressed.
-    //ui_add_settings_firmware_update_btn_event_cb(btldr_load);					//Update firmware button callback.
-    //ui_settings_set_numberpad_closed_cb(prv_numberpad_closed_cb);
-    //ui_settings_set_auto_on_th_btn_cb(prv_auto_on_th_btn_handler);
     lv_port_give_lvgl_mutex();
 
     /* Set the low power mode callback. This will run before the device enters low power mode. */
@@ -129,35 +146,15 @@ static void prv_brightness_slider_handler(uint8_t pct)
 static void prv_settings_changed_handler()
 {
 	ui_settings_screen_values_t* settings = settings_scr_get_values();
-
-	/* Before calling to save the file make sure the directory exists. */
-	FILINFO fno;
-	FRESULT res = f_stat(FILE_MNGR_DEVICE_SETTINGS_DIR, &fno);
-	if (res == FR_NO_PATH || res == FR_NO_FILE)
-	{
-		res = f_mkdir(FILE_MNGR_DEVICE_SETTINGS_DIR);
-	}
-	if (res != FR_OK)
-	{
-		lv_obj_t* msgbox = ui_helpers_show_msgbox("ERROR: File sys error in prv_settings_changed_handler.", NULL, NULL);
-		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
-		ui_style_msgbox(msgbox);
-		return;
-	}
-	filesys_save_to_file(settings, sizeof(ui_settings_screen_values_t), "0:/dev/ui_settings.bin", prv_settings_saved_cb);
+	/* This will start a task to save the settings to NVM. */
+	filesys_save_to_file(settings, sizeof(ui_settings_screen_values_t), FILE_MNGR_SETTINGS_FILE_PATH, prv_file_saved_cb);
 }
 
-static void prv_settings_saved_cb(FRESULT res)
+static void prv_file_saved_cb(FRESULT res)
 {
 	if (res != FR_OK)
 	{
-		lv_obj_t* msgbox = ui_helpers_show_msgbox("WARN: Failed to save settings.", NULL, NULL);
-		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
-		ui_style_msgbox(msgbox);
-	}
-	else
-	{
-		lv_obj_t* msgbox = ui_helpers_show_msgbox("PASS: Settings saved.", NULL, NULL);
+		lv_obj_t* msgbox = ui_helpers_show_msgbox("WARN: filesys_save_to_file failed to save file.", NULL, NULL);
 		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
 		ui_style_msgbox(msgbox);
 	}
@@ -169,39 +166,26 @@ static void prv_cg_obd_init_timer_cb(TimerHandle_t timer)
 }
 
 
-static void prv_update_settings_from_eeprom()
+static void prv_get_settings_scr_values_from_eeprom()
 {
-	ui_settings_screen_values_t* settings = NULL;
-	FRESULT res = filesys_read_from_file(settings, sizeof(ui_settings_screen_values_t), "0:/dev/ui_settings.bin");
+	ui_settings_screen_values_t settings;
+	FRESULT res = filesys_read_from_file(&settings, sizeof(ui_settings_screen_values_t), FILE_MNGR_SETTINGS_FILE_PATH);
 	if (res == FR_OK)
 	{
-		ui_settings_screen_set_values(settings);
+		ui_settings_screen_set_values(&settings);	//This updates the values on the UI.
 	}
 }
 
-static void prv_data_trsnf_btn_handler(lv_event_t* e)
+static void prv_data_trsnf_start_handler()
 {
+	pwr_monitor_suspend();
+	usb_connect(USB_FS_EEPROM);
+}
 
-	static lv_obj_t* msg_box = NULL;
-	if (msg_box != NULL)	//It's closing the message box.
-	{
-		lv_obj_t* btn = lv_event_get_target(e);
-		lv_obj_t* footer = lv_obj_get_parent(btn);
-		lv_obj_t* msgbox = lv_obj_get_parent(footer);
-		lv_obj_delete(msgbox);
-		usb_disconnect();
-		msg_box = NULL;
-		pwr_monitor_resume();
-	}
-	else	//It was the data transfer button.
-	{
-		lv_obj_t* btn = lv_event_get_target_obj(e);
-		lv_obj_t* lbl = lv_obj_get_child(btn, 0);
-		pwr_monitor_suspend();
-		msg_box = ui_helpers_show_msgbox("Entering mass storage mode.", "Close", prv_data_trsnf_btn_handler);
-		usb_connect(USB_FS_EEPROM);
-	}
-
+static void prv_data_trsnf_stop_handler()
+{
+	usb_disconnect();
+	pwr_monitor_resume();
 }
 
 static void prv_auto_on_th_btn_handler(lv_event_t* e)
@@ -213,34 +197,49 @@ static void prv_auto_on_th_btn_handler(lv_event_t* e)
 	/* Get the current LOW threshold and rewrite the limits to pwr monitor. */
 	float low_th = current_input_voltage - 1;
 	current_input_voltage -= 0.25;		//Make this a little lower.
+
+	/*
+	 * This sets the auto off threshold to the current voltage at the op-
+	 * amp - 1V and the auto on threshold to the current voltage at the
+	 * op-amp - 0.25V.
+	 */
 	pwr_monitor_set_auto_on_off_th(low_th, current_input_voltage);		//Set that shit in the pwr monitor.
 
-	const char* const msgbox_txt_prefix = "On/off thresholds set to: ";
+	/* Make a message box to read out the levels. */
+	const char* const msgbox_txt_prefix = "On/off thresholds set to:\n";
 	char* msgbox_txt = (char*)malloc(strlen(msgbox_txt_prefix) + 28);
 	float low = pwr_monitor_get_off_th_volts();
 	float high = pwr_monitor_get_on_th_volts();
 	snprintf(msgbox_txt, strlen(msgbox_txt_prefix) + 28, "%s%.4gV / %.4gV", msgbox_txt_prefix, high, low);
 	lv_obj_t* msgbox = ui_helpers_show_msgbox(msgbox_txt, NULL, NULL);
 	ui_helpers_add_msgbox_close_btn(msgbox, NULL);
+	ui_style_msgbox(msgbox);
 	free(msgbox_txt);
 	prv_save_on_off_thresholds_to_eeprom();		//Save it to the EERPOM.
 }
 
 static void prv_save_on_off_thresholds_to_eeprom()
 {
-	char* str_buf = (char*)malloc(FILE_MNGR_LONGEST_CONFIG_STR_LEN);	//Allocate some memory for the strings.
-	if (str_buf == NULL) { return; }									//Quick null check.
+	static float thresholds[2];
+	thresholds[0] = pwr_monitor_get_off_th_volts();
+	thresholds[1] = pwr_monitor_get_on_th_volts();
+	filesys_save_to_file(thresholds, sizeof(float) * 2, FILE_MNGR_PWR_MONITOR_CFG_PATH, prv_file_saved_cb);
+}
 
-	float low_th = pwr_monitor_get_off_th_volts();		//Get the off/low threshold.
-	snprintf(str_buf, FILE_MNGR_LONGEST_CONFIG_STR_LEN, "OFF THRESHOLD VOLTS,%.2f,\n", low_th);	//Write that shit to a string to save to the config file.
-	file_mngr_set_config_data(str_buf);		//Save that shit to the config file.
-
-	/* Rinse and repeat with the high/on threshold. */
-	float high_th = pwr_monitor_get_on_th_volts();		//Get the current threshold from pwr_monitor.
-	snprintf(str_buf, FILE_MNGR_LONGEST_CONFIG_STR_LEN, "ON THRESHOLD VOLTS,%.2f,\n", high_th);		//Format that shit into a string.
-	file_mngr_set_config_data(str_buf);		//Write that string to the config file.
-
-	free(str_buf);	//Last but not least lets free that string memory.
+static void prv_get_on_off_thresholds_from_eeprom()
+{
+	float thresholds[2];
+	FRESULT res = filesys_read_from_file(thresholds, sizeof(thresholds) * 2, FILE_MNGR_PWR_MONITOR_CFG_PATH);
+	if (res == FR_OK)
+	{
+		pwr_monitor_set_auto_on_off_th(thresholds[0], thresholds[1]);
+	}
+	else
+	{
+		lv_obj_t* msgbox = ui_helpers_show_msgbox("WARN: Failed to load pwr monitor thresholds from NVM.", NULL, NULL);
+		ui_helpers_add_msgbox_close_btn(msgbox, NULL);
+		ui_style_msgbox(msgbox);
+	}
 }
 
 static void prv_refresh_btn_cb(lv_event_t* e)
@@ -353,6 +352,10 @@ void cg_obd_initialize()
 	cbs.brightness_slider_released = prv_settings_changed_handler;
 	cbs.unit_changed = prv_settings_changed_handler;
 	cbs.log_period_changed = prv_settings_changed_handler;
+	cbs.data_transfer_start = prv_data_trsnf_start_handler;
+	cbs.data_transfer_stop = prv_data_trsnf_stop_handler;
+	cbs.calibrate_auto_on_off = prv_auto_on_th_btn_handler;
+	cbs.update_firmware = btldr_load;
 	ui_settings_screen_create(parent, &cbs);
 
 	/* Init the graph screen so it appears third on the parent. */
