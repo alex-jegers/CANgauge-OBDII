@@ -28,7 +28,7 @@ extern "C" {
 #include <stdint.h>
 
 /**********     DEFINES      **********/
-#define SETTINGS_BRIGHTNESS_MIN         5       /* % - never let the user black out the screen. */
+#define SETTINGS_BRIGHTNESS_MIN         0       /* % - never let the user black out the screen. */
 #define SETTINGS_BRIGHTNESS_MAX         100     /* % */
 #define SETTINGS_LOG_PERIOD_MIN_MS      10
 #define SETTINGS_LOG_PERIOD_MAX_MS      60000
@@ -92,7 +92,8 @@ typedef struct
 	void (*brightness_slider_released)();						//Triggered when the slider is released.
 	void (*unit_changed)();	// unit = the matching settings_*_unit_t.
 	void (*log_period_changed)();                 // Already clamped to MIN..MAX.
-	void (*data_transfer)();
+	void (*data_transfer_start)();
+	void (*data_transfer_stop)();
 	void (*calibrate_auto_on_off)();
 	void (*update_firmware)();
 	void (*restore_defaults)();

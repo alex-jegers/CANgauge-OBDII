@@ -83,7 +83,8 @@ static void prv_brightness_cb(lv_event_t* e);
 static void prv_unit_cb(lv_event_t* e);
 static void prv_log_ta_cb(lv_event_t* e);
 static void prv_number_pad_close_async(void* unused);
-static void prv_data_transfer_cb(lv_event_t* e);
+static void prv_data_transfer_start_cb(lv_event_t* e);
+static void prv_data_transfer_stop_cb(lv_event_t* e);
 static void prv_calibrate_cb(lv_event_t* e);
 static void prv_firmware_cb(lv_event_t* e);
 static void prv_restore_cb(lv_event_t* e);
@@ -275,6 +276,13 @@ static void prv_create_units(lv_obj_t* parent)
 
 		lv_obj_add_event_cb(dd, prv_unit_cb, LV_EVENT_VALUE_CHANGED, (void*)(uintptr_t)i);
 	}
+	lv_obj_t* lbl_row = prv_create_row(parent, "Refresh required after changing units.");
+	lv_obj_t* lbl = lv_obj_get_child(lbl_row, 0);
+	lv_label_set_long_mode(lbl, LV_LABEL_LONG_MODE_WRAP);
+	lv_obj_set_style_text_font(lbl, UI_STYLES_FONT_SECTION, 0);
+	lv_obj_set_style_text_color(lbl, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_opa(lbl, LV_OPA_40, 0);
+
 }
 
 static void prv_create_logging(lv_obj_t* parent)
@@ -336,7 +344,7 @@ static void prv_create_tools(lv_obj_t* parent)
 
 	lv_obj_t* btn;
 	btn = prv_create_action_btn(parent, LV_SYMBOL_USB "   Data Transfer", false);
-	lv_obj_add_event_cb(btn, prv_data_transfer_cb, LV_EVENT_CLICKED, NULL);
+	lv_obj_add_event_cb(btn, prv_data_transfer_start_cb, LV_EVENT_CLICKED, NULL);
 
 	btn = prv_create_action_btn(parent, LV_SYMBOL_POWER "   Auto On/Off Cal", false);
 	lv_obj_add_event_cb(btn, prv_calibrate_cb, LV_EVENT_CLICKED, NULL);
@@ -497,12 +505,15 @@ static void prv_brightness_cb(lv_event_t* e)
 	{
 		prv_cbs->brightness_changed((uint8_t)v);
 	}
+	if (lv_event_get_code(e) == LV_EVENT_RELEASED &&
+		prv_cbs != NULL && prv_cbs->brightness_slider_released != NULL)
+	{
+		prv_cbs->brightness_changed((uint8_t)v);
+	}
 }
 
 static void prv_unit_cb(lv_event_t* e)
 {
-	lv_obj_t* dd = lv_event_get_target(e);
-	settings_unit_kind_t kind = (settings_unit_kind_t)(uintptr_t)lv_event_get_user_data(e);
 	if (prv_cbs != NULL && prv_cbs->unit_changed != NULL)
 	{
 		prv_cbs->unit_changed();
@@ -531,12 +542,24 @@ static void prv_log_ta_cb(lv_event_t* e)
 	}
 }
 
-static void prv_data_transfer_cb(lv_event_t* e)
+static void prv_data_transfer_start_cb(lv_event_t* e)
 {
 	LV_UNUSED(e);
-	if (prv_cbs != NULL && prv_cbs->data_transfer != NULL)
+	lv_obj_t* msgbox = ui_helpers_show_msgbox("Entering mass storage mode.", NULL, NULL);
+	ui_helpers_add_msgbox_close_btn(msgbox, prv_data_transfer_stop_cb);
+	ui_style_msgbox(msgbox);
+	if (prv_cbs != NULL && prv_cbs->data_transfer_start != NULL)
 	{
-		prv_cbs->data_transfer();
+		prv_cbs->data_transfer_start();
+	}
+}
+
+static void prv_data_transfer_stop_cb(lv_event_t* e)
+{
+	LV_UNUSED(e);
+	if (prv_cbs != NULL && prv_cbs->data_transfer_stop != NULL)
+	{
+		prv_cbs->data_transfer_stop();
 	}
 }
 
@@ -643,6 +666,8 @@ void ui_settings_screen_set_values(const ui_settings_screen_values_t* values)
 	}
 	uint8_t b = LV_CLAMP(SETTINGS_BRIGHTNESS_MIN, values->brightness_pct, SETTINGS_BRIGHTNESS_MAX);
 	lv_slider_set_value(prv_brightness_slider, b, LV_ANIM_OFF);
+	/* Event doesnt get sent if the change comes from within the API so we have to send it manually. */
+	lv_obj_send_event(prv_brightness_slider, LV_EVENT_VALUE_CHANGED, NULL);
 	lv_label_set_text_fmt(prv_brightness_value_lbl, "%d%%", (int)b);
 
 	lv_dropdown_set_selected(prv_unit_dd[SETTINGS_UNIT_PRESSURE], values->pressure_unit);
