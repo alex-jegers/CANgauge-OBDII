@@ -2,7 +2,6 @@
 #include "loading_scr.h"
 
 #include "applications.h"
-#include "ui/ui_gauges.h"
 #include "ui/ui_settings_screen.h"
 #include "ui/ui_graph.h"
 #include "ui/ui_loading_scr.h"
@@ -12,6 +11,7 @@
 
 #include "version.h"
 #include <stdio.h>
+#include "ui/ui_checkboxes.h"
 
 /**********     TYPEDEFS         **********/
 

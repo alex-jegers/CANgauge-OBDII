@@ -1,10 +1,10 @@
 /**********     INCLUDES        **********/
-#include "ui_gauges.h"
 #include "ui_helpers/fonts/cg_fonts.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include "ui/ui_checkboxes.h"
 
 /**********		DEFINES		**********/
 #define PRV_HIDDEN_GAUGE_TOTAL_TICKS		300

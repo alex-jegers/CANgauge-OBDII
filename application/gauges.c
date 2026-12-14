@@ -1,9 +1,9 @@
 /**********     INCLUDES        **********/
+#include "ui/ui_checkboxes.h"
 #include "gauges.h"
 #include "can/can_obd.h"
 #include "application/data_logger.h"
 #include "system/error_handler.h"
-#include "ui/ui_gauges.h"
 #include "file_mngr/file_mngr.h"
 #include "pwr_monitor.h"
 #include "version.h"
