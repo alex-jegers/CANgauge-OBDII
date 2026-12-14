@@ -24,11 +24,11 @@ static lv_anim_t _gauge_demo_animation;				//Animation that runs in demo mode, u
 /* UI Objects. */
 static lv_obj_t* prv_main_scr;						//The parent object.
 static lv_obj_t* prv_gauge_select_btn_container;	//The container that holds the checkboxes.
-static lv_obj_t* prv_options_btn_container;			//The container that holds the options buttons.
 static lv_obj_t* prv_graph_container;				//Container for data logging data graph and file mgmt.
 static lv_obj_t* prv_view_btn;						//The view button.
 static lv_obj_t* prv_clear_btn;						//The clear button. 
 static lv_obj_t* prv_logo_container;				//The logo, fixed at the top center.
+static lv_obj_t* prv_options_btn_container;			//For the view and clear buttons fixed at the bottom of the screen.
 
 /* Internal Event Handlers */
 static void prv_gauge_select_checkbox_handler(lv_event_t* e);
@@ -88,7 +88,7 @@ static void prv_curve_list_handler(lv_event_t* e)
 	for (uint32_t i = 0; i < lv_obj_get_child_count(list); i++)
 	{
 		lv_obj_t* item = lv_obj_get_child(list, i);		//The checkbox or button being moved.
-		if (item == prv_logo_container) { continue; }	//The logo stays put.
+		if (item == prv_logo_container || item == prv_options_btn_container) { continue; }	//The logo stays put.
 
 		lv_area_t item_area;							//Item position: (x1, y1) top left, (x2, y2) bottom right.
 		lv_obj_get_coords(item, &item_area);
@@ -746,41 +746,60 @@ void ui_gauges_init(lv_obj_t* parent)
 	lv_obj_set_scrollbar_mode(prv_logo_container, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_set_size(prv_logo_container, 480, 100);
 	lv_obj_set_style_pad_all(prv_logo_container, 0, LV_STATE_DEFAULT);
-	lv_obj_set_style_bg_color(prv_logo_container, UI_COLOR_RED, LV_STATE_DEFAULT);	//Items scroll behind the logo.
+	lv_obj_set_style_bg_color(prv_logo_container, UI_COLOR_BLACK, LV_STATE_DEFAULT);	//Items scroll behind the logo.
 	lv_obj_set_style_bg_opa(prv_logo_container, LV_OPA_COVER, LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(prv_logo_container, 0, LV_STATE_DEFAULT);
 
-	lv_obj_t* logo_text = lv_label_create(prv_logo_container);
-	lv_obj_t* subtext = lv_label_create(prv_logo_container);
-	lv_obj_align(logo_text, LV_ALIGN_CENTER, 0, -25);
-	lv_obj_align(subtext, LV_ALIGN_CENTER, 0, 5);
-	lv_label_set_text(logo_text, "CANgauge");
-	lv_label_set_text(subtext, "OBDII");
-	lv_obj_set_style_text_align(logo_text, LV_TEXT_ALIGN_CENTER, 0);
+	lv_obj_t* logo_text = lv_arclabel_create(prv_logo_container);
+	lv_obj_set_size(logo_text, 480, 480);			//Full screen size, so the arc shares the screen's center.
+	lv_obj_align(logo_text, LV_ALIGN_TOP_MID, 0, 0);
+	lv_arclabel_set_radius(logo_text, 215);			//Screen center to the middle of the text. Lower = further from the edge.
+	lv_arclabel_set_angle_start(logo_text, 225);	//270 is the top, so this spans 270 +/- 45 degrees.
+	lv_arclabel_set_angle_size(logo_text, 90);
+	lv_arclabel_set_dir(logo_text, LV_ARCLABEL_DIR_CLOCKWISE);
+	lv_arclabel_set_text_horizontal_align(logo_text, LV_ARCLABEL_TEXT_ALIGN_CENTER);
+	lv_arclabel_set_text_vertical_align(logo_text, LV_ARCLABEL_TEXT_ALIGN_CENTER);
+	lv_arclabel_set_text(logo_text, "CANgauge");
 	lv_obj_set_style_text_color(logo_text, UI_COLOR_WHITE, 0);
 	lv_obj_set_style_text_font(logo_text, &museo_moderno_black_28, 0);
+	lv_obj_set_style_text_letter_space(logo_text, 3, 0);
+
+	lv_obj_t* subtext = lv_label_create(prv_logo_container);
+	lv_obj_align(subtext, LV_ALIGN_CENTER, 0, 5);
+	lv_label_set_text(subtext, "OBDII");
 	lv_obj_set_style_text_align(subtext, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_style_text_color(subtext, UI_COLOR_WHITE, 0);
 	lv_obj_set_style_text_font(subtext, &museo_moderno_regular_16, 0);
 	lv_obj_set_style_text_opa(subtext, 100, 0);
 
+	/* Gradient: solid from the top down to the first label, then fades out. */
+	lv_obj_update_layout(subtext);		//So the label's position is known.
+	int32_t solid_stop = lv_obj_get_y(subtext) * 255 / lv_obj_get_height(prv_logo_container);	//0 = top, 255 = bottom.
+	lv_obj_set_style_radius(prv_logo_container, 0, LV_PART_MAIN);
+	lv_obj_set_style_bg_grad_color(prv_logo_container, UI_COLOR_BLACK, LV_PART_MAIN);
+	lv_obj_set_style_bg_grad_dir(prv_logo_container, LV_GRAD_DIR_VER, LV_PART_MAIN);
+	lv_obj_set_style_bg_main_stop(prv_logo_container, solid_stop, LV_PART_MAIN);
+	lv_obj_set_style_bg_grad_stop(prv_logo_container, 255, LV_PART_MAIN);
+	lv_obj_set_style_bg_main_opa(prv_logo_container, LV_OPA_COVER, LV_PART_MAIN);
+	lv_obj_set_style_bg_grad_opa(prv_logo_container, LV_OPA_TRANSP, LV_PART_MAIN);
+
 	/* VIEW BUTTON. */
-	prv_view_btn = ui_helpers_create_btn_with_text(prv_gauge_select_btn_container, "View", LV_FONT_DEFAULT);
+	prv_view_btn = ui_helpers_create_btn_with_text(prv_gauge_select_btn_container, LV_SYMBOL_EYE_OPEN "  View", LV_FONT_DEFAULT);
 	lv_obj_set_style_bg_color(prv_view_btn, UI_COLOR_BLACK, 0);
 	lv_obj_set_style_bg_color(prv_view_btn, UI_COLOR_DARK_GRAY, LV_STATE_PRESSED);
 	lv_obj_set_style_border_color(prv_view_btn, UI_COLOR_DARK_GRAY, 0);
 	lv_obj_set_style_border_width(prv_view_btn, 2, 0);
 	lv_obj_set_style_radius(prv_view_btn, LV_RADIUS_CIRCLE, 0);
-	lv_obj_set_width(prv_view_btn, lv_pct(50));
+	lv_obj_set_width(prv_view_btn, lv_pct(80));
 
 	/* CLEAR BUTTON. */
-	prv_clear_btn = ui_helpers_create_btn_with_text(prv_gauge_select_btn_container, "Clear", LV_FONT_DEFAULT);
+	prv_clear_btn = ui_helpers_create_btn_with_text(prv_gauge_select_btn_container, LV_SYMBOL_REFRESH	"  Clear", LV_FONT_DEFAULT);
 	lv_obj_set_style_bg_color(prv_clear_btn, UI_COLOR_BLACK, 0);
 	lv_obj_set_style_bg_color(prv_clear_btn, UI_COLOR_DARK_GRAY, LV_STATE_PRESSED);
 	lv_obj_set_style_border_color(prv_clear_btn, UI_COLOR_DARK_GRAY, 0);
 	lv_obj_set_style_border_width(prv_clear_btn, 2, 0);
 	lv_obj_set_style_radius(prv_clear_btn, LV_RADIUS_CIRCLE, 0);
-	lv_obj_set_width(prv_clear_btn, lv_pct(50));
+	lv_obj_set_width(prv_clear_btn, lv_pct(80));
 	lv_obj_add_event_cb(prv_clear_btn, prv_clear_all_checkboxes, LV_EVENT_SINGLE_CLICKED, NULL);
 
 	/* GAUGE SCREEN. */
