@@ -356,7 +356,7 @@ static void prv_create_tools(lv_obj_t* parent)
 	btn = prv_create_action_btn(parent, LV_SYMBOL_DOWNLOAD "   Update Firmware", false);
 	lv_obj_add_event_cb(btn, prv_firmware_cb, LV_EVENT_CLICKED, NULL);
 
-	btn = prv_create_action_btn(parent, LV_SYMBOL_REFRESH "   Restore Defaults", true);
+	btn = prv_create_action_btn(parent, LV_SYMBOL_SETTINGS "   Restore Defaults", true);
 	lv_obj_set_style_margin_top(btn, 24, 0);
 	lv_obj_add_event_cb(btn, prv_restore_cb, LV_EVENT_CLICKED, NULL);
 
@@ -512,7 +512,7 @@ static void prv_brightness_cb(lv_event_t* e)
 	if (lv_event_get_code(e) == LV_EVENT_RELEASED &&
 		prv_cbs != NULL && prv_cbs->brightness_slider_released != NULL)
 	{
-		prv_cbs->brightness_changed((uint8_t)v);
+		prv_cbs->brightness_slider_released((uint8_t)v);
 	}
 }
 

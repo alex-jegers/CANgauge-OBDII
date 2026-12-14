@@ -312,7 +312,7 @@ static void prv_update_chart()
 	lv_obj_add_event_cb(pri_max_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_pri_axis_max);
 	if (prv_pri_axis_max == 0x80000000)
 	{
-		lv_obj_set_flag(pri_max_lbl, LV_OBJ_FLAG_HIDDEN, true);
+		lv_obj_set_hidden(pri_max_lbl, true);
 	}
 
 	lv_obj_t* pri_min_lbl = lv_textarea_create(prv_chart);
@@ -327,7 +327,7 @@ static void prv_update_chart()
 	lv_obj_add_event_cb(pri_min_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_pri_axis_min);
 	if (prv_pri_axis_min == 0x7FFFFFFF)
 	{
-		lv_obj_set_flag(pri_min_lbl, LV_OBJ_FLAG_HIDDEN, true);
+		lv_obj_set_hidden(pri_min_lbl, true);
 	}
 
 	lv_obj_t* sec_max_lbl = lv_textarea_create(prv_chart);
@@ -343,7 +343,7 @@ static void prv_update_chart()
 	lv_obj_set_style_text_color(sec_max_lbl, UI_COLOR_WHITE, 0);
 	if (prv_sec_axis_max == 0x80000000)
 	{
-		lv_obj_set_flag(sec_max_lbl, LV_OBJ_FLAG_HIDDEN, true);
+		lv_obj_set_hidden(sec_max_lbl, true);
 	}
 
 	lv_obj_t* sec_min_lbl = lv_textarea_create(prv_chart);
@@ -358,7 +358,7 @@ static void prv_update_chart()
 	lv_obj_add_event_cb(sec_min_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_sec_axis_min);
 	if (prv_sec_axis_min == 0x7FFFFFFF)
 	{
-		lv_obj_set_flag(sec_min_lbl, LV_OBJ_FLAG_HIDDEN, true);
+		lv_obj_set_hidden(sec_min_lbl, true);
 	}
 
 	lv_obj_t* time_zero_lbl = lv_textarea_create(prv_chart);
@@ -429,7 +429,7 @@ void ui_graph_init(lv_obj_t* parent)
 	lv_obj_set_style_pad_bottom(prv_chart, 25, LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_right(prv_chart, 25, LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_left(prv_chart, 25, LV_STATE_DEFAULT);
-	lv_obj_remove_flag(prv_chart, LV_OBJ_FLAG_SCROLLABLE);
+	lv_obj_set_scrollable(prv_chart, false);
 	lv_obj_set_scrollbar_mode(prv_chart, LV_SCROLLBAR_MODE_OFF);
 	lv_chart_set_update_mode(prv_chart, LV_CHART_UPDATE_MODE_SHIFT);
 

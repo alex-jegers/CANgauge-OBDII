@@ -41,7 +41,7 @@ void ui_loading_scr_init()
  	lv_obj_set_flex_flow(prv_loading_screen, LV_FLEX_FLOW_COLUMN);
  	lv_obj_set_flex_align(prv_loading_screen, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(prv_loading_screen, PRV_ROW_PADDING, 0);
- 	lv_obj_clear_flag(prv_loading_screen, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scrollable(prv_loading_label, false);
  
     /* Add the logo text. */
  	lv_obj_t* logo_text = lv_label_create(prv_loading_screen);
