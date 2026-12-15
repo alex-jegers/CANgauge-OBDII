@@ -7,6 +7,7 @@
 #include "ui/ui_loading_scr.h"
 #include "ui/ui_parent.h"
 #include "ui/ui_styles.h"
+#include "ui/ui_gauges.h"
 #include "cangauge.h"   //All the kernel files.
 
 #include "version.h"
@@ -331,7 +332,7 @@ void cg_obd_initialize()
 	lv_obj_t* parent = ui_parent_init();
 
 	/* Call this first so it appears in the first slot of the parent screen. */
-	ui_gauges_init(parent);
+	ui_checkboxes_init(parent);
 
 	/* Assign the function callbacks for the settings screen and start that up next. */
 	static ui_settings_screen_cb_t cbs;
@@ -349,6 +350,9 @@ void cg_obd_initialize()
 
 	/* Init the graph screen so it appears third on the parent. */
 	ui_graph_init(parent);
+
+	/* Init the gauges module for displaying gauges. */
+	ui_gauges_init();
 
 	/* Init and load the loading screen UI. */
 	ui_loading_scr_init();

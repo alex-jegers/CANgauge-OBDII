@@ -1,5 +1,6 @@
 /**********     INCLUDES        **********/
 #include "ui/ui_checkboxes.h"
+#include "ui/ui_gauges.h"
 #include "gauges.h"
 #include "can/can_obd.h"
 #include "application/data_logger.h"
@@ -213,7 +214,7 @@ static void prv_create_gauge_select_btns()
 					{
 						txt = x->name;
 						lv_port_take_lvgl_mutex(portMAX_DELAY);
-						ui_gauges_create_gauge_checkbox(txt);
+						ui_checkboxes_create_cb(txt);
 						lv_port_give_lvgl_mutex();
 					}
 				}
@@ -223,7 +224,7 @@ static void prv_create_gauge_select_btns()
 			{
 				txt = y->name;
 				lv_port_take_lvgl_mutex(portMAX_DELAY);
-				ui_gauges_create_gauge_checkbox(txt);
+				ui_checkboxes_create_cb(txt);
 				lv_port_give_lvgl_mutex();
 			}
 		}
@@ -255,6 +256,9 @@ static void prv_gauge_event_cb(lv_event_t* e)
 	/*Stop the data logger. */
 	data_logger_stop_recording(&prv_data_logger_handle);
 	lv_obj_clean(lv_layer_top());
+
+	/* Load the checkboxes screen again. */
+	ui_checkboxes_load();
 }
 
 static uint8_t prv_load_gauges(char* str[4], uint8_t num_gauges)
