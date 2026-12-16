@@ -20,6 +20,7 @@ static lv_obj_t* _gauge_scr;					//The screen being the parent to the lv_scale t
 static lv_obj_t* _gauge[4];						//The lv_scale that is the gauge.
 static lv_obj_t* _gauge_needle[4];				//The lv_line that acts as the needle, set to NULL if not using a needle.
 static lv_scale_section_t* prv_gauge_scale_section[4];	//Can use the outside of the scale to indicate instead of the needle.
+static lv_style_t prv_section_style;
 static lv_obj_t* _gauge_data_lbl[4];			//The label on the gauge face that displays the number on the gauge.
 static lv_obj_t* _gauge_info_lbl[4];			//Label that tells the user about what data is being displayed.
 static lv_obj_t* gauge_units_lbl[4];
@@ -121,11 +122,9 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 		/* Create the scale section that makes the arc. */
 		prv_gauge_scale_section[gauge_idx] = lv_scale_add_section(_gauge[gauge_idx]);
 		/* Style it according to prv_gauge_style. */
-		static lv_style_t section_style;
-		lv_style_init(&section_style);
-		lv_style_set_arc_color(&section_style, lv_color_hex(prv_gauge_style->indicator_color));
-		lv_style_set_arc_width(&section_style, prv_gauge_style->indicator_width);
-		lv_scale_set_section_style_main(_gauge[gauge_idx], prv_gauge_scale_section[gauge_idx], &section_style);
+		lv_style_set_arc_color(&prv_section_style, lv_color_hex(prv_gauge_style->indicator_color));
+		lv_style_set_arc_width(&prv_section_style, prv_gauge_style->indicator_width);
+		lv_scale_set_section_style_main(_gauge[gauge_idx], prv_gauge_scale_section[gauge_idx], &prv_section_style);
 		lv_obj_move_background(_gauge[gauge_idx]);
 	}
 
@@ -378,8 +377,6 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 	/* Apply the event callback to all the children of _gauge_scr so
 	when anything on the screen is pressed it will fire the event and we can
 	close the gauge screen. */
-	lv_obj_add_event_cb(_gauge_scr, prv_gauge_pressed_hanlder, LV_EVENT_SINGLE_CLICKED, NULL);
-	lv_obj_add_event_cb(_gauge_scr, prv_gauge_pressed_hanlder, LV_EVENT_LONG_PRESSED, NULL);
 	for (uint32_t child = 0;; child++)
 	{
 		lv_obj_t* obj = lv_obj_get_child(_gauge_scr, child);
@@ -459,6 +456,9 @@ void ui_gauges_init(ui_gauges_style_t* style)
 	if (_gauge_scr == NULL)
 	{
 		_gauge_scr = lv_obj_create(NULL);
+		lv_obj_add_event_cb(_gauge_scr, prv_gauge_pressed_hanlder, LV_EVENT_SINGLE_CLICKED, NULL);
+		lv_obj_add_event_cb(_gauge_scr, prv_gauge_pressed_hanlder, LV_EVENT_LONG_PRESSED, NULL);
+		lv_style_init(&prv_section_style);
 	}
 
 	if (style != NULL)
@@ -507,11 +507,13 @@ void ui_gauges_set_gauge_value(float val, uint8_t idx)
 		/* There's gotta be a way to do this mathematically and not with an if else. */
 		if (prv_gauge_min[idx] > prv_gauge_max[idx])
 		{
-			lv_scale_section_set_range(prv_gauge_scale_section[idx], (int32_t)roundf(mapped_val), PRV_HIDDEN_GAUGE_TOTAL_TICKS);
+			lv_scale_set_section_range(_gauge[idx], prv_gauge_scale_section[idx],
+                           (int32_t)roundf(mapped_val), PRV_HIDDEN_GAUGE_TOTAL_TICKS);		
 		}
 		else
 		{
-			lv_scale_section_set_range(prv_gauge_scale_section[idx], 0, (int32_t)roundf(mapped_val));
+			lv_scale_set_section_range(_gauge[idx], prv_gauge_scale_section[idx],
+                           0, (int32_t)roundf(mapped_val));		
 		}
 	}
 
