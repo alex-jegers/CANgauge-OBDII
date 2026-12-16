@@ -352,7 +352,23 @@ void cg_obd_initialize()
 	ui_graph_init(parent);
 
 	/* Init the gauges module for displaying gauges. */
-	ui_gauges_init();
+    static ui_gauges_style_t default_style =
+    {
+        .data_font = &lv_font_montserrat_42,
+        .desc_font = &lv_font_montserrat_24,
+        .tick_font = &lv_font_montserrat_26,
+        .bg_color =         UI_COLOR_YELLOW,
+        .indicator_color =  UI_COLOR_RED,
+        .divider_color =    UI_COLOR_DARK_GRAY,
+        .data_lbl_color = UI_COLOR_BLACK,
+        .desc_lbl_color = UI_COLOR_BLACK,
+        .tick_color = UI_COLOR_BLACK,
+        .indicator = UI_GAUGES_INDICATOR_ARC,
+        .needle_start = 80,
+        .needle_end = 200,
+        .indicator_width = 8,
+    };
+    ui_gauges_init(&default_style);
 
 	/* Init and load the loading screen UI. */
 	ui_loading_scr_init();
