@@ -107,7 +107,7 @@ static void prv_init_styles(void)
 	lv_style_set_bg_opa(&prv_style_row, LV_OPA_TRANSP);
 	lv_style_set_border_width(&prv_style_row, 1);
 	lv_style_set_border_side(&prv_style_row, LV_BORDER_SIDE_BOTTOM);
-	lv_style_set_border_color(&prv_style_row, UI_COLOR_DARK_GRAY);
+	lv_style_set_border_color(&prv_style_row, lv_color_hex(UI_COLOR_DARK_GRAY));
 	lv_style_set_radius(&prv_style_row, 0);
 	lv_style_set_pad_all(&prv_style_row, 0);
 	lv_style_set_pad_left(&prv_style_row, 6);
@@ -116,12 +116,12 @@ static void prv_init_styles(void)
 
 	/* Pill shaped input controls (dropdowns, text box). */
 	lv_style_init(&prv_style_ctrl);
-	lv_style_set_bg_color(&prv_style_ctrl, UI_COLOR_DARK_GRAY);
+	lv_style_set_bg_color(&prv_style_ctrl, lv_color_hex(UI_COLOR_DARK_GRAY));
 	lv_style_set_bg_opa(&prv_style_ctrl, LV_OPA_COVER);
 	lv_style_set_border_width(&prv_style_ctrl, 2);
-	lv_style_set_border_color(&prv_style_ctrl, UI_COLOR_DARK_GRAY);
+	lv_style_set_border_color(&prv_style_ctrl, lv_color_hex(UI_COLOR_DARK_GRAY));
 	lv_style_set_radius(&prv_style_ctrl, LV_RADIUS_CIRCLE);
-	lv_style_set_text_color(&prv_style_ctrl, UI_COLOR_WHITE);
+	lv_style_set_text_color(&prv_style_ctrl, lv_color_hex(UI_COLOR_WHITE));
 	lv_style_set_text_font(&prv_style_ctrl, UI_STYLES_FONT_CTRL);
 	lv_style_set_pad_left(&prv_style_ctrl, 18);
 	lv_style_set_pad_right(&prv_style_ctrl, 16);
@@ -132,20 +132,20 @@ static void prv_init_styles(void)
 	lv_style_set_width(&prv_style_ctrl, PRV_CTRL_W);
 
 	lv_style_init(&prv_style_ctrl_pressed);
-	lv_style_set_bg_color(&prv_style_ctrl_pressed, UI_COLOR_GRAY);
-	lv_style_set_border_color(&prv_style_ctrl_pressed, UI_COLOR_GRAY);
+	lv_style_set_bg_color(&prv_style_ctrl_pressed, lv_color_hex(UI_COLOR_GRAY));
+	lv_style_set_border_color(&prv_style_ctrl_pressed, lv_color_hex(UI_COLOR_GRAY));
 
 	lv_style_init(&prv_style_ctrl_focused);
-	lv_style_set_border_color(&prv_style_ctrl_focused, UI_COLOR_RED);
+	lv_style_set_border_color(&prv_style_ctrl_focused, lv_color_hex(UI_COLOR_RED));
 
 	/* Dropdown pop-up list. */
 	lv_style_init(&prv_style_dd_list);
-	lv_style_set_bg_color(&prv_style_dd_list, UI_COLOR_DARK_GRAY);
+	lv_style_set_bg_color(&prv_style_dd_list, lv_color_hex(UI_COLOR_DARK_GRAY));
 	lv_style_set_bg_opa(&prv_style_dd_list, LV_OPA_COVER);
 	lv_style_set_border_width(&prv_style_dd_list, 2);
-	lv_style_set_border_color(&prv_style_dd_list, UI_COLOR_GRAY);
+	lv_style_set_border_color(&prv_style_dd_list, lv_color_hex(UI_COLOR_GRAY));
 	lv_style_set_radius(&prv_style_dd_list, 20);
-	lv_style_set_text_color(&prv_style_dd_list, UI_COLOR_WHITE);
+	lv_style_set_text_color(&prv_style_dd_list, lv_color_hex(UI_COLOR_WHITE));
 	lv_style_set_text_font(&prv_style_dd_list, UI_STYLES_FONT_CTRL);
 	lv_style_set_text_line_space(&prv_style_dd_list, 22);    /* Tall, finger friendly options. */
 	lv_style_set_pad_all(&prv_style_dd_list, 14);
@@ -154,9 +154,9 @@ static void prv_init_styles(void)
 	lv_style_set_clip_corner(&prv_style_dd_list, true);
 
 	lv_style_init(&prv_style_dd_list_sel);
-	lv_style_set_bg_color(&prv_style_dd_list_sel, UI_COLOR_RED);
+	lv_style_set_bg_color(&prv_style_dd_list_sel, lv_color_hex(UI_COLOR_RED));
 	lv_style_set_bg_opa(&prv_style_dd_list_sel, LV_OPA_COVER);
-	lv_style_set_text_color(&prv_style_dd_list_sel, UI_COLOR_WHITE);
+	lv_style_set_text_color(&prv_style_dd_list_sel, lv_color_hex(UI_COLOR_WHITE));
 }
 
 static lv_obj_t* prv_create_section_header(lv_obj_t* parent, const char* text)
@@ -165,7 +165,7 @@ static lv_obj_t* prv_create_section_header(lv_obj_t* parent, const char* text)
 	lv_label_set_text(lbl, text);
 	lv_obj_set_width(lbl, PRV_ROW_W);
 	lv_obj_set_style_text_font(lbl, UI_STYLES_FONT_SECTION, 0);
-	lv_obj_set_style_text_color(lbl, UI_COLOR_RED, 0);
+	lv_obj_set_style_text_color(lbl, lv_color_hex(UI_COLOR_RED), 0);
 	lv_obj_set_style_text_letter_space(lbl, 2, 0);
 	lv_obj_set_style_pad_left(lbl, 6, 0);
 	lv_obj_set_style_pad_top(lbl, 22, 0);
@@ -186,7 +186,7 @@ static lv_obj_t* prv_create_row(lv_obj_t* parent, const char* text)
 	lv_obj_t* lbl = lv_label_create(row);
 	lv_label_set_text(lbl, text);
 	lv_obj_set_style_text_font(lbl, UI_STYLES_FONT_LABEL, 0);
-	lv_obj_set_style_text_color(lbl, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(lbl, lv_color_hex(UI_COLOR_WHITE), 0);
 	lv_obj_align(lbl, LV_ALIGN_LEFT_MID, 0, 0);
 	return row;
 }
@@ -196,14 +196,14 @@ static void prv_create_header(lv_obj_t* parent)
 	lv_obj_t* title = lv_label_create(parent);
 	lv_label_set_text(title, "Settings");
 	lv_obj_set_style_text_font(title, UI_STYLES_FONT_TITLE, 0);
-	lv_obj_set_style_text_color(title, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(title, lv_color_hex(UI_COLOR_WHITE), 0);
 
 	/* Small red accent bar under the title. */
 	lv_obj_t* bar = lv_obj_create(parent);
 	lv_obj_remove_style_all(bar);
 	lv_obj_set_size(bar, 32, 4);
 	lv_obj_set_style_radius(bar, 2, 0);
-	lv_obj_set_style_bg_color(bar, UI_COLOR_RED, 0);
+	lv_obj_set_style_bg_color(bar, lv_color_hex(UI_COLOR_RED), 0);
 	lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
 	lv_obj_set_style_margin_top(bar, 6, 0);
 }
@@ -218,7 +218,7 @@ static void prv_create_brightness(lv_obj_t* parent)
 
 	prv_brightness_value_lbl = lv_label_create(row);
 	lv_obj_set_style_text_font(prv_brightness_value_lbl, UI_STYLES_FONT_LABEL, 0);
-	lv_obj_set_style_text_color(prv_brightness_value_lbl, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(prv_brightness_value_lbl, lv_color_hex(UI_COLOR_WHITE), 0);
 	lv_obj_set_style_text_opa(prv_brightness_value_lbl, PRV_TEXT_DIM_OPA, 0);
 	lv_obj_align(prv_brightness_value_lbl, LV_ALIGN_TOP_RIGHT, -8, 10);
 
@@ -230,16 +230,16 @@ static void prv_create_brightness(lv_obj_t* parent)
 	lv_obj_set_ext_click_area(slider, 22);
 
 	/* Track */
-	lv_obj_set_style_bg_color(slider, UI_COLOR_DARK_GRAY, LV_PART_MAIN);
+	lv_obj_set_style_bg_color(slider, lv_color_hex(UI_COLOR_DARK_GRAY), LV_PART_MAIN);
 	lv_obj_set_style_bg_opa(slider, LV_OPA_COVER, LV_PART_MAIN);
 	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_MAIN);
 	lv_obj_set_style_outline_width(slider, 0, LV_PART_MAIN | LV_STATE_FOCUS_KEY);
 	/* Filled part */
-	lv_obj_set_style_bg_color(slider, UI_COLOR_RED, LV_PART_INDICATOR);
+	lv_obj_set_style_bg_color(slider, lv_color_hex(UI_COLOR_RED), LV_PART_INDICATOR);
 	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
 	/* Knob: white dot with a red ring */
-	lv_obj_set_style_bg_color(slider, UI_COLOR_WHITE, LV_PART_KNOB);
-	lv_obj_set_style_border_color(slider, UI_COLOR_RED, LV_PART_KNOB);
+	lv_obj_set_style_bg_color(slider, lv_color_hex(UI_COLOR_WHITE), LV_PART_KNOB);
+	lv_obj_set_style_border_color(slider, lv_color_hex(UI_COLOR_RED), LV_PART_KNOB);
 	lv_obj_set_style_border_width(slider, 4, LV_PART_KNOB);
 	lv_obj_set_style_pad_all(slider, 9, LV_PART_KNOB);
 	lv_obj_set_style_shadow_width(slider, 0, LV_PART_KNOB);
@@ -273,7 +273,7 @@ static void prv_create_units(lv_obj_t* parent)
 		lv_obj_add_style(list, &prv_style_dd_list, 0);
 		lv_obj_add_style(list, &prv_style_dd_list_sel, LV_PART_SELECTED | LV_STATE_CHECKED);
 		lv_obj_add_style(list, &prv_style_dd_list_sel, LV_PART_SELECTED | LV_STATE_PRESSED);
-		lv_obj_set_style_bg_color(list, UI_COLOR_GRAY, LV_PART_SELECTED | LV_STATE_PRESSED);
+		lv_obj_set_style_bg_color(list, lv_color_hex(UI_COLOR_GRAY), LV_PART_SELECTED | LV_STATE_PRESSED);
 
 		lv_obj_add_event_cb(dd, prv_unit_cb, LV_EVENT_VALUE_CHANGED, (void*)(uintptr_t)i);
 	}
@@ -281,7 +281,7 @@ static void prv_create_units(lv_obj_t* parent)
 	lv_obj_t* lbl = lv_obj_get_child(lbl_row, 0);
 	lv_label_set_long_mode(lbl, LV_LABEL_LONG_MODE_WRAP);
 	lv_obj_set_style_text_font(lbl, UI_STYLES_FONT_SECTION, 0);
-	lv_obj_set_style_text_color(lbl, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(lbl, lv_color_hex(UI_COLOR_WHITE), 0);
 	lv_obj_set_style_text_opa(lbl, LV_OPA_40, 0);
 
 }
@@ -304,7 +304,7 @@ static void prv_create_logging(lv_obj_t* parent)
 	lv_obj_set_scroll_on_focus(ta, false);
 	lv_obj_set_scrollbar_mode(ta, LV_SCROLLBAR_MODE_OFF);
 	/* Red cursor */
-	lv_obj_set_style_border_color(ta, UI_COLOR_RED, LV_PART_CURSOR | LV_STATE_FOCUSED);
+	lv_obj_set_style_border_color(ta, lv_color_hex(UI_COLOR_RED), LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_set_style_border_width(ta, 2, LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_align(ta, LV_ALIGN_RIGHT_MID, 0, 0);
 
@@ -312,7 +312,7 @@ static void prv_create_logging(lv_obj_t* parent)
 	lv_obj_t* unit = lv_label_create(row);
 	lv_label_set_text(unit, "ms");
 	lv_obj_set_style_text_font(unit, UI_STYLES_FONT_SMALL, 0);
-	lv_obj_set_style_text_color(unit, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(unit, lv_color_hex(UI_COLOR_WHITE), 0);
 	lv_obj_set_style_text_opa(unit, PRV_TEXT_DIM_OPA, 0);
 	lv_obj_set_clickable(unit, false);
 	lv_obj_align(unit, LV_ALIGN_RIGHT_MID, -20, 0);
@@ -325,15 +325,15 @@ static lv_obj_t* prv_create_action_btn(lv_obj_t* parent, const char* text, bool 
 	lv_obj_t* btn = ui_helpers_create_btn_with_text(parent, text, UI_STYLES_FONT_LABEL);
 	lv_obj_set_width(btn, PRV_ROW_W);
 	lv_obj_set_style_margin_top(btn, 12, 0);
-	lv_obj_set_style_bg_color(btn, UI_COLOR_DARK_GRAY, LV_STATE_PRESSED);
+	lv_obj_set_style_bg_color(btn, lv_color_hex(UI_COLOR_DARK_GRAY), LV_STATE_PRESSED);
 	lv_obj_set_style_outline_width(btn, 0, LV_STATE_FOCUS_KEY);
 
 	if (danger)
 	{
 		lv_obj_t* lbl = lv_obj_get_child(btn, 0);
-		lv_obj_set_style_border_color(btn, UI_COLOR_RED, 0);
-		lv_obj_set_style_text_color(lbl, UI_COLOR_RED, 0);
-		lv_obj_set_style_bg_color(btn, UI_COLOR_DARK_RED, LV_STATE_PRESSED);
+		lv_obj_set_style_border_color(btn, lv_color_hex(UI_COLOR_RED), 0);
+		lv_obj_set_style_text_color(lbl, lv_color_hex(UI_COLOR_RED), 0);
+		lv_obj_set_style_bg_color(btn, lv_color_hex(UI_COLOR_DARK_RED), LV_STATE_PRESSED);
 	}
 	return btn;
 }
@@ -364,7 +364,7 @@ static void prv_create_tools(lv_obj_t* parent)
 	lv_obj_t* ver = lv_label_create(parent);
 	lv_label_set_text(ver, "CANgauge " VERSION);
 	lv_obj_set_style_text_font(ver, UI_STYLES_FONT_SECTION, 0);
-	lv_obj_set_style_text_color(ver, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(ver, lv_color_hex(UI_COLOR_WHITE), 0);
 	lv_obj_set_style_text_opa(ver, LV_OPA_40, 0);
 	lv_obj_set_style_margin_top(ver, 18, 0);
 #endif
@@ -406,7 +406,7 @@ static void prv_open_number_pad(void)
 	prv_number_pad_open = true;
 
 	/* Match the screen: black pad, dark keys, red OK key. */
-	lv_obj_set_style_bg_color(kb, UI_COLOR_BLACK, 0);
+	lv_obj_set_style_bg_color(kb, lv_color_hex(UI_COLOR_BLACK), 0);
 	lv_obj_set_style_bg_opa(kb, LV_OPA_COVER, 0);
 	lv_obj_set_style_border_width(kb, 0, 0);
 	lv_obj_set_style_radius(kb, 0, 0);
@@ -414,10 +414,10 @@ static void prv_open_number_pad(void)
 	lv_obj_set_style_pad_hor(kb, 40, 0);
 	lv_obj_set_style_pad_row(kb, 8, 0);
 	lv_obj_set_style_pad_column(kb, 8, 0);
-	lv_obj_set_style_bg_color(kb, UI_COLOR_DARK_GRAY, LV_PART_ITEMS);
-	lv_obj_set_style_bg_color(kb, UI_COLOR_GRAY, LV_PART_ITEMS | LV_STATE_PRESSED);
-	lv_obj_set_style_bg_color(kb, UI_COLOR_RED, LV_PART_ITEMS | LV_STATE_CHECKED);
-	lv_obj_set_style_text_color(kb, UI_COLOR_WHITE, LV_PART_ITEMS);
+	lv_obj_set_style_bg_color(kb, lv_color_hex(UI_COLOR_DARK_GRAY), LV_PART_ITEMS);
+	lv_obj_set_style_bg_color(kb, lv_color_hex(UI_COLOR_GRAY), LV_PART_ITEMS | LV_STATE_PRESSED);
+	lv_obj_set_style_bg_color(kb, lv_color_hex(UI_COLOR_RED), LV_PART_ITEMS | LV_STATE_CHECKED);
+	lv_obj_set_style_text_color(kb, lv_color_hex(UI_COLOR_WHITE), LV_PART_ITEMS);
 	lv_obj_set_style_text_font(kb, UI_STYLES_FONT_LABEL, LV_PART_ITEMS);
 	lv_obj_set_style_radius(kb, 14, LV_PART_ITEMS);
 	lv_obj_set_style_border_width(kb, 0, LV_PART_ITEMS);
@@ -628,7 +628,7 @@ lv_obj_t* ui_settings_screen_create(lv_obj_t* parent, const ui_settings_screen_c
 	prv_scr = parent;
 	/* Screen */
 	/*prv_scr = lv_obj_create(parent);
-	lv_obj_set_style_bg_color(prv_scr, UI_COLOR_BLACK, 0);
+	lv_obj_set_style_bg_color(prv_scr, lv_color_hex(UI_COLOR_BLACK), 0);
 	lv_obj_set_style_bg_opa(prv_scr, LV_OPA_COVER, 0);
 	lv_obj_set_scrollable(prv_scr, false);
 	lv_obj_add_event_cb(prv_scr, prv_scr_delete_cb, LV_EVENT_DELETE, NULL);
@@ -644,7 +644,7 @@ lv_obj_t* ui_settings_screen_create(lv_obj_t* parent, const ui_settings_screen_c
 	lv_obj_set_style_pad_row(prv_list, 0, 0);
 	lv_obj_set_scroll_dir(prv_list, LV_DIR_VER);
 	lv_obj_set_scrollbar_mode(prv_list, LV_SCROLLBAR_MODE_OFF);
-	lv_obj_set_style_text_color(prv_list, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(prv_list, lv_color_hex(UI_COLOR_WHITE), 0);
 	//lv_obj_add_event_cb(prv_list, prv_list_scroll_cb, LV_EVENT_SCROLL, NULL);
 
 	prv_create_header(prv_list);

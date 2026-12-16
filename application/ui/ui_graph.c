@@ -296,7 +296,7 @@ static void prv_update_chart()
 	static lv_style_t textarea_style;
 	lv_style_init(&textarea_style);
 	lv_style_set_text_font(&textarea_style, &lv_font_montserrat_12);
-	lv_style_set_text_color(&textarea_style, UI_COLOR_WHITE);
+	lv_style_set_text_color(&textarea_style, lv_color_hex(UI_COLOR_WHITE));
 	lv_style_set_bg_opa(&textarea_style, 0);
 	lv_style_set_border_opa(&textarea_style, 0);
 
@@ -307,7 +307,7 @@ static void prv_update_chart()
 	float pri_max_float = (float)prv_pri_axis_max / UI_GRAPH_Y_AXIS_MULTIPLIER;
 	lv_label_set_text_fmt(lv_textarea_get_label(pri_max_lbl), "%.2f", pri_max_float);
 	lv_obj_set_style_text_align(lv_textarea_get_label(pri_max_lbl), LV_TEXT_ALIGN_LEFT, 0);
-	lv_obj_set_style_border_color(pri_max_lbl, UI_COLOR_WHITE, LV_PART_CURSOR | LV_STATE_FOCUSED);
+	lv_obj_set_style_border_color(pri_max_lbl, lv_color_hex(UI_COLOR_WHITE), LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_add_style(pri_max_lbl, &textarea_style, 0);
 	lv_obj_add_event_cb(pri_max_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_pri_axis_max);
 	if (prv_pri_axis_max == 0x80000000)
@@ -322,7 +322,7 @@ static void prv_update_chart()
 	float pri_min_float = (float)prv_pri_axis_min / UI_GRAPH_Y_AXIS_MULTIPLIER;
 	lv_label_set_text_fmt(lv_textarea_get_label(pri_min_lbl), "%.2f", pri_min_float);
 	lv_obj_set_style_text_align(lv_textarea_get_label(pri_min_lbl), LV_TEXT_ALIGN_LEFT, 0);
-	lv_obj_set_style_border_color(pri_min_lbl, UI_COLOR_WHITE, LV_PART_CURSOR | LV_STATE_FOCUSED);
+	lv_obj_set_style_border_color(pri_min_lbl, lv_color_hex(UI_COLOR_WHITE), LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_add_style(pri_min_lbl, &textarea_style, 0);
 	lv_obj_add_event_cb(pri_min_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_pri_axis_min);
 	if (prv_pri_axis_min == 0x7FFFFFFF)
@@ -337,10 +337,10 @@ static void prv_update_chart()
 	float sec_max_float = (float)prv_sec_axis_max / UI_GRAPH_Y_AXIS_MULTIPLIER;
 	lv_label_set_text_fmt(lv_textarea_get_label(sec_max_lbl), "%.2f", sec_max_float);
 	lv_obj_set_style_text_align(lv_textarea_get_label(sec_max_lbl), LV_TEXT_ALIGN_RIGHT, 0);
-	lv_obj_set_style_border_color(sec_max_lbl, UI_COLOR_WHITE, LV_PART_CURSOR | LV_STATE_FOCUSED);
+	lv_obj_set_style_border_color(sec_max_lbl, lv_color_hex(UI_COLOR_WHITE), LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_add_style(sec_max_lbl, &textarea_style, 0);
 	lv_obj_add_event_cb(sec_max_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_sec_axis_max);
-	lv_obj_set_style_text_color(sec_max_lbl, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(sec_max_lbl, lv_color_hex(UI_COLOR_WHITE), 0);
 	if (prv_sec_axis_max == 0x80000000)
 	{
 		lv_obj_set_hidden(sec_max_lbl, true);
@@ -353,7 +353,7 @@ static void prv_update_chart()
 	float sec_min_float = (float)prv_sec_axis_min / UI_GRAPH_Y_AXIS_MULTIPLIER;
 	lv_label_set_text_fmt(lv_textarea_get_label(sec_min_lbl), "%.2f", sec_min_float);
 	lv_obj_set_style_text_align(lv_textarea_get_label(sec_min_lbl), LV_TEXT_ALIGN_RIGHT, 0);
-	lv_obj_set_style_border_color(sec_min_lbl, UI_COLOR_WHITE, LV_PART_CURSOR | LV_STATE_FOCUSED);
+	lv_obj_set_style_border_color(sec_min_lbl, lv_color_hex(UI_COLOR_WHITE), LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_add_style(sec_min_lbl, &textarea_style, 0);
 	lv_obj_add_event_cb(sec_min_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_sec_axis_min);
 	if (prv_sec_axis_min == 0x7FFFFFFF)
@@ -366,7 +366,7 @@ static void prv_update_chart()
 	lv_textarea_set_one_line(time_zero_lbl, true);
 	lv_obj_align(time_zero_lbl, LV_ALIGN_BOTTOM_LEFT, -35, 15);
 	lv_obj_set_style_text_align(lv_textarea_get_label(time_zero_lbl), LV_TEXT_ALIGN_LEFT, 0);
-	lv_obj_set_style_border_color(time_zero_lbl, UI_COLOR_WHITE, LV_PART_CURSOR | LV_STATE_FOCUSED);
+	lv_obj_set_style_border_color(time_zero_lbl, lv_color_hex(UI_COLOR_WHITE), LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_add_style(time_zero_lbl, &textarea_style, 0);
 	lv_label_set_text_fmt(lv_textarea_get_label(time_zero_lbl), "%.2fs", prv_min_time_s);
 	lv_obj_add_event_cb(time_zero_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_min_time_s);
@@ -376,7 +376,7 @@ static void prv_update_chart()
 	lv_textarea_set_one_line(time_lbl, true);
 	lv_obj_align(time_lbl, LV_ALIGN_BOTTOM_RIGHT, 35, 15);
 	lv_obj_set_style_text_align(lv_textarea_get_label(time_lbl), LV_TEXT_ALIGN_RIGHT, 0);
-	lv_obj_set_style_border_color(time_lbl, UI_COLOR_WHITE, LV_PART_CURSOR | LV_STATE_FOCUSED);
+	lv_obj_set_style_border_color(time_lbl, lv_color_hex(UI_COLOR_WHITE), LV_PART_CURSOR | LV_STATE_FOCUSED);
 	lv_obj_add_style(time_lbl, &textarea_style, 0);
 	lv_label_set_text_fmt(lv_textarea_get_label(time_lbl), "%.2fs", prv_max_time_s); 
 	lv_obj_add_event_cb(time_lbl, prv_axis_lbl_pressed_cb, LV_EVENT_SINGLE_CLICKED, &prv_max_time_s);
@@ -406,7 +406,7 @@ void ui_graph_init(lv_obj_t* parent)
 {
 	prv_main_container = lv_obj_create(parent);
 	lv_obj_set_size(prv_main_container, 460, 480);
-	lv_obj_set_style_bg_color(prv_main_container, UI_COLOR_BLACK, LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_color(prv_main_container, lv_color_hex(UI_COLOR_BLACK), LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(prv_main_container, 0, 0);
 	lv_obj_set_style_pad_top(prv_main_container, 120, 0);
 	lv_obj_set_style_pad_bottom(prv_main_container, 120, 0);
@@ -420,9 +420,9 @@ void ui_graph_init(lv_obj_t* parent)
 	/* Create the chart. */
 	prv_chart = lv_chart_create(prv_main_container);
 	lv_obj_set_size(prv_chart, lv_pct(100), 240);
-	lv_obj_set_style_bg_color(prv_chart, UI_COLOR_BLACK, 0);
-	lv_obj_set_style_border_color(prv_chart, UI_COLOR_GRAY, 0);
-	lv_obj_set_style_line_color(prv_chart, UI_COLOR_GRAY, 0);
+	lv_obj_set_style_bg_color(prv_chart, lv_color_hex(UI_COLOR_BLACK), 0);
+	lv_obj_set_style_border_color(prv_chart, lv_color_hex(UI_COLOR_GRAY), 0);
+	lv_obj_set_style_line_color(prv_chart, lv_color_hex(UI_COLOR_GRAY), 0);
 	lv_obj_set_style_size(prv_chart, 0, 0, LV_PART_INDICATOR);
 	lv_chart_set_type(prv_chart, LV_CHART_TYPE_LINE);
 	lv_obj_set_style_pad_top(prv_chart, 25, LV_STATE_DEFAULT);
@@ -436,7 +436,7 @@ void ui_graph_init(lv_obj_t* parent)
 	/* Create a container to hold info about the data series. */
 	prv_series_info_container = lv_obj_create(prv_main_container);
 	lv_obj_set_size(prv_series_info_container, lv_pct(100), LV_SIZE_CONTENT);
-	lv_obj_set_style_bg_color(prv_series_info_container, UI_COLOR_BLACK, 0);
+	lv_obj_set_style_bg_color(prv_series_info_container, lv_color_hex(UI_COLOR_BLACK), 0);
 	lv_obj_set_style_border_width(prv_series_info_container, 0, 0);
 	lv_obj_set_style_pad_bottom(prv_series_info_container, 0, 0);
 	lv_obj_set_style_pad_top(prv_series_info_container, 0, 0);
@@ -452,15 +452,15 @@ void ui_graph_init(lv_obj_t* parent)
 	lv_obj_t* file_list_lbl = lv_label_create(prv_main_container);
 	lv_label_set_text_static(file_list_lbl, "Data log files will appear in the list below. Tap to display on the chart. Once displayed, the y-axis can be changed with the toggle button.");
 	lv_obj_set_width(file_list_lbl, 400);
-	lv_obj_set_style_text_color(file_list_lbl, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_text_color(file_list_lbl, lv_color_hex(UI_COLOR_WHITE), 0);
 	lv_obj_set_style_text_align(file_list_lbl, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_style_text_font(file_list_lbl, &lv_font_montserrat_14, 0);
 	lv_label_set_long_mode(file_list_lbl, LV_LABEL_LONG_MODE_WRAP);
 	prv_files_list = lv_list_create(prv_main_container);
 	lv_obj_set_flag(prv_files_list, LV_OBJ_FLAG_SCROLLABLE, true);
 	lv_obj_set_size(prv_files_list, lv_pct(100), 200);
-	lv_obj_set_style_bg_color(prv_files_list, UI_COLOR_BLACK, 0);
-	lv_obj_set_style_border_color(prv_files_list, UI_COLOR_GRAY, 0);
+	lv_obj_set_style_bg_color(prv_files_list, lv_color_hex(UI_COLOR_BLACK), 0);
+	lv_obj_set_style_border_color(prv_files_list, lv_color_hex(UI_COLOR_GRAY), 0);
 
 
 	/* Create the delete button. */
@@ -505,13 +505,13 @@ lv_obj_t* ui_graph_add_file_to_list(const char* file_name)
 {
 	lv_obj_t* btn = lv_list_add_button(prv_files_list, NULL, file_name);
 	lv_obj_add_flag(btn, LV_OBJ_FLAG_EVENT_BUBBLE);
-	lv_obj_set_style_bg_color(btn, UI_COLOR_DARK_RED, LV_STATE_PRESSED);
-	lv_obj_set_style_bg_color(btn, UI_COLOR_DARK_RED, LV_STATE_USER_1);		//User State 1 is set when a btn is clicked and cleared when a different button is clicked.
-	lv_obj_set_style_bg_color(btn, UI_COLOR_BLACK, 0);	
-	lv_obj_set_style_text_color(btn, UI_COLOR_WHITE, 0);
+	lv_obj_set_style_bg_color(btn, lv_color_hex(UI_COLOR_DARK_RED), LV_STATE_PRESSED);
+	lv_obj_set_style_bg_color(btn, lv_color_hex(UI_COLOR_DARK_RED), LV_STATE_USER_1);		//User State 1 is set when a btn is clicked and cleared when a different button is clicked.
+	lv_obj_set_style_bg_color(btn, lv_color_hex(UI_COLOR_BLACK), 0);	
+	lv_obj_set_style_text_color(btn, lv_color_hex(UI_COLOR_WHITE), 0);
 	lv_obj_set_style_transform_width(btn, 100, LV_STATE_USER_1);
 	//lv_obj_set_style_width(btn, 480, LV_STATE_USER_1);
-	lv_obj_set_style_border_color(btn, UI_COLOR_DARK_GRAY, 0);
+	lv_obj_set_style_border_color(btn, lv_color_hex(UI_COLOR_DARK_GRAY), 0);
 	lv_obj_set_style_border_width(btn, 2, 0);
 	lv_obj_add_event_cb(btn, prv_list_btn_pressed_handler, LV_EVENT_SHORT_CLICKED, NULL);
 	return btn;
@@ -580,12 +580,12 @@ void ui_graph_add_series_data(float* data_arr, uint32_t arr_size_floats, char* n
 	lv_checkbox_set_text_static(cb, "2nd axis?");
 	lv_obj_set_style_text_font(cb, &lv_font_montserrat_12, 0);
 	lv_obj_set_style_pad_all(cb, 7, LV_PART_INDICATOR);
-	lv_obj_set_style_text_color(cb, UI_COLOR_WHITE,0);
+	lv_obj_set_style_text_color(cb, lv_color_hex(UI_COLOR_WHITE),0);
 	lv_obj_set_height(cb, 35);
 	lv_obj_set_width(cb, lv_pct(30));
 	lv_obj_add_event_cb(cb, prv_series_switch_event_handler, LV_EVENT_VALUE_CHANGED, lv_series);
-	lv_obj_set_style_bg_color(cb, UI_COLOR_RED, LV_STATE_CHECKED | LV_PART_INDICATOR);
-	lv_obj_set_style_border_color(cb, UI_COLOR_RED, LV_PART_INDICATOR);
+	lv_obj_set_style_bg_color(cb, lv_color_hex(UI_COLOR_RED), LV_STATE_CHECKED | LV_PART_INDICATOR);
+	lv_obj_set_style_border_color(cb, lv_color_hex(UI_COLOR_RED), LV_PART_INDICATOR);
 
 	prv_update_chart();
 }

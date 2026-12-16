@@ -18,7 +18,7 @@ static lv_obj_t* prv_parent_obj;
 lv_obj_t* ui_parent_init()
 {
 	prv_parent_obj = lv_obj_create(NULL);
-	lv_obj_set_style_bg_color(prv_parent_obj, UI_COLOR_BLACK, LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_color(prv_parent_obj, lv_color_hex(UI_COLOR_BLACK), LV_STATE_DEFAULT);
 	lv_obj_set_layout(prv_parent_obj, LV_LAYOUT_FLEX);
 	lv_obj_set_flex_flow(prv_parent_obj, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(prv_parent_obj, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_SPACE_EVENLY);

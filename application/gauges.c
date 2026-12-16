@@ -472,7 +472,7 @@ static void prv_toggle_data_logging_cb(lv_event_t* e)
 		/* Create the recording label and LED. */
 		lv_obj_t* rec_container = lv_obj_create(lv_layer_top());
 		lv_obj_set_size(rec_container, 130, 60);
-		lv_obj_set_style_bg_color(rec_container, UI_COLOR_BLACK, LV_STATE_DEFAULT);
+		lv_obj_set_style_bg_color(rec_container, lv_color_hex(UI_COLOR_BLACK), LV_STATE_DEFAULT);
 		lv_obj_set_style_bg_opa(rec_container, 127, LV_STATE_DEFAULT);
 		lv_obj_align(rec_container, LV_ALIGN_TOP_MID, 0, 0);
 		lv_obj_set_style_border_width(rec_container, 0, LV_STATE_DEFAULT);
@@ -484,11 +484,11 @@ static void prv_toggle_data_logging_cb(lv_event_t* e)
 		lv_label_set_text(lbl, "Rec.");
 		lv_obj_set_style_text_font(lbl, &lv_font_montserrat_20, LV_STATE_DEFAULT);
 		lv_obj_align(lbl, LV_ALIGN_LEFT_MID, 0, 0);
-		lv_obj_set_style_text_color(lbl, UI_COLOR_WHITE, LV_STATE_DEFAULT);
+		lv_obj_set_style_text_color(lbl, lv_color_hex(UI_COLOR_WHITE), LV_STATE_DEFAULT);
 
 		lv_obj_t* led = lv_led_create(rec_container);
 		lv_obj_set_size(led, 6, 6);
-		lv_led_set_color(led, UI_COLOR_RED);
+		lv_led_set_color(led, lv_color_hex(UI_COLOR_RED));
 		lv_led_set_brightness(led, LV_LED_BRIGHT_MAX);
 		lv_obj_align(led, LV_ALIGN_RIGHT_MID, 0, 0);
 	}
