@@ -30,6 +30,7 @@ extern "C" {
  * @brief
  */
 void ui_style_msgbox(lv_obj_t* msgbox);
+void ui_styles_slider(lv_obj_t* slider);
 
 
 #ifdef __cplusplus

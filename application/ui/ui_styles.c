@@ -64,3 +64,26 @@ void ui_style_msgbox(lv_obj_t* msgbox)
 		}
 	}
 }
+
+void ui_styles_slider(lv_obj_t* slider)
+{
+	lv_obj_set_ext_click_area(slider, 22);
+
+	/* Track */
+	lv_obj_set_style_bg_color(slider, lv_color_hex(UI_COLOR_DARK_GRAY), LV_PART_MAIN);
+	lv_obj_set_style_bg_opa(slider, LV_OPA_COVER, LV_PART_MAIN);
+	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+	lv_obj_set_style_outline_width(slider, 0, LV_PART_MAIN | LV_STATE_FOCUS_KEY);
+	/* Filled part */
+	lv_obj_set_style_bg_color(slider, lv_color_hex(UI_COLOR_RED), LV_PART_INDICATOR);
+	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
+	/* Knob: white dot with a red ring */
+	lv_obj_set_style_bg_color(slider, lv_color_hex(UI_COLOR_WHITE), LV_PART_KNOB);
+	lv_obj_set_style_border_color(slider, lv_color_hex(UI_COLOR_RED), LV_PART_KNOB);
+	lv_obj_set_style_border_width(slider, 4, LV_PART_KNOB);
+	lv_obj_set_style_pad_all(slider, 9, LV_PART_KNOB);
+	lv_obj_set_style_shadow_width(slider, 0, LV_PART_KNOB);
+	lv_obj_set_style_transform_width(slider, 4, LV_PART_KNOB | LV_STATE_PRESSED);
+	lv_obj_set_style_transform_height(slider, 4, LV_PART_KNOB | LV_STATE_PRESSED);
+
+}
