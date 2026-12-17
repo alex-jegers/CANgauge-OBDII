@@ -88,11 +88,11 @@ typedef enum
 
 typedef enum
 {
-	PRV_NUM_NEEDLE_START = 0,
-	PRV_NUM_NEEDLE_END,
-	PRV_NUM_INDICATOR_WIDTH,
-	PRV_NUM_ITEM_COUNT,
-} prv_num_item_t;
+	PRV_INDIC_NEEDLE_START = 0,
+	PRV_INDIC_NEEDLE_END,
+	PRV_INDIC_WIDTH,
+	PRV_INDIC_ROW_COUNT,
+} prv_indic_section_row_t;
 
 /**********		FONT LIST		**********/
 /*
@@ -178,8 +178,10 @@ static lv_obj_t* prv_list = NULL;
 static lv_obj_t* prv_font_dd[PRV_FONT_ITEM_COUNT] = { NULL };
 static lv_obj_t* prv_color_btn[PRV_COLOR_ITEM_COUNT] = { NULL };
 static lv_obj_t* prv_indicator_dd = NULL;
-static lv_obj_t* prv_num_row[PRV_NUM_ITEM_COUNT] = { NULL };
-static lv_obj_t* prv_num_ta[PRV_NUM_ITEM_COUNT] = { NULL };
+static lv_obj_t* prv_indic_section_row[PRV_INDIC_ROW_COUNT] = { NULL };
+static const uint8_t prv_indic_section_max[PRV_INDIC_ROW_COUNT] = { 240, 240, 50 }; 
+static const uint8_t prv_indic_section_min[PRV_INDIC_ROW_COUNT] = { 0, 0, 0 }; 
+static lv_obj_t* prv_indic_sliders[PRV_INDIC_ROW_COUNT] = { NULL };
 
 /* Number pad. */
 static lv_obj_t* prv_pad_kb = NULL;			//The number pad from ui_helpers, NULL when it doesn't exist.
@@ -219,8 +221,8 @@ static const char* const prv_font_titles[PRV_FONT_ITEM_COUNT] = {
 static const char* const prv_color_titles[PRV_COLOR_ITEM_COUNT] = {
 	"Background", "Indicator", "Divider", "Data text", "Desc. text", "Tick marks"
 };
-static const char* const prv_num_titles[PRV_NUM_ITEM_COUNT] = {
-	"Needle start", "Needle end", "Width"
+static const char* const prv_indic_section_row_titles[PRV_INDIC_ROW_COUNT] = {
+	"Needle Start", "Needle End", "Width"
 };
 
 /* What the gauges show in the preview, the index is the gauge index. */
@@ -244,15 +246,16 @@ static void prv_create_colors(lv_obj_t* parent);
 static void prv_create_indicator(lv_obj_t* parent);
 static lv_obj_t* prv_create_dropdown(lv_obj_t* row);
 static lv_obj_t* prv_create_number_ta(lv_obj_t* parent);
+static lv_obj_t* prv_create_slider(lv_obj_t* parent);
 
 static const lv_font_t** prv_font_field(prv_font_item_t item);
 static uint32_t* prv_color_field(prv_color_item_t item);
-static uint16_t* prv_num_field(prv_num_item_t item);
-static void prv_num_limits(prv_num_item_t item, int32_t* min, int32_t* max);
+static void prv_num_limits(prv_indic_section_row_t item, int32_t* min, int32_t* max);
 static int32_t prv_find_font(const lv_font_t* font);		//Index in prv_fonts or -1.
 static void prv_sanitize_style(void);
 static void prv_update_color_btn(prv_color_item_t item);
 static void prv_update_indicator_rows(void);
+static void prv_set_indic_slider(prv_indic_section_row_t row, uint32_t val);
 static void prv_refresh_widgets(void);
 static void prv_notify_style_changed(void);
 static void prv_set_ta_value(lv_obj_t* ta, uint32_t val);
@@ -260,9 +263,7 @@ static void prv_set_ta_value(lv_obj_t* ta, uint32_t val);
 static void prv_open_pad(lv_obj_t* ta);
 static void prv_close_pad(void);
 static void prv_commit_ta(lv_obj_t* ta);
-static void prv_commit_num(prv_num_item_t item);
 static void prv_style_number_pad(lv_obj_t* kb);
-static int32_t prv_num_index(lv_obj_t* ta);					//Index of prv_num_ta or -1.
 static bool prv_is_rgb_ta(lv_obj_t* ta);
 
 static void prv_picker_create(prv_color_item_t item);
@@ -284,6 +285,7 @@ static void prv_ta_cb(lv_event_t* e);
 static void prv_font_cb(lv_event_t* e);
 static void prv_color_btn_cb(lv_event_t* e);
 static void prv_indicator_cb(lv_event_t* e);
+static void prv_indic_slider_event_cb(lv_event_t* e);
 static void prv_preview_btn_cb(lv_event_t* e);
 static void prv_preview_closed_cb(lv_event_t* e);
 static void prv_back_cb(lv_event_t* e);
@@ -490,6 +492,11 @@ static lv_obj_t* prv_create_number_ta(lv_obj_t* parent)
 	return ta;
 }
 
+static lv_obj_t* prv_create_slider(lv_obj_t* parent)
+{
+
+}
+
 static void prv_create_fonts(lv_obj_t* parent)
 {
 	prv_create_section_header(parent, "FONTS");
@@ -546,24 +553,39 @@ static void prv_create_indicator(lv_obj_t* parent)
 	lv_dropdown_set_options_static(prv_indicator_dd, "Needle\nArc");		/* Same order as ui_gauges_indicator_t. */
 	lv_obj_add_event_cb(prv_indicator_dd, prv_indicator_cb, LV_EVENT_VALUE_CHANGED, NULL);
 
-	for (uint32_t i = 0; i < PRV_NUM_ITEM_COUNT; i++)
+	for (uint32_t i = 0; i < PRV_INDIC_ROW_COUNT; i++)
 	{
-		row = prv_create_row(parent, prv_num_titles[i]);
-		prv_num_row[i] = row;
+		row = prv_create_row(parent, prv_indic_section_row_titles[i]);
+		prv_indic_section_row[i] = row;		//This does need a public static member for when we hide it when the DD is changed.
+		lv_obj_set_height(row, 96);
+		lv_obj_align(lv_obj_get_child(row, 0), LV_ALIGN_TOP_LEFT, 0, 10);
 
-		lv_obj_t* ta = prv_create_number_ta(row);
-		prv_num_ta[i] = ta;
-		lv_obj_set_style_pad_right(ta, 48, 0);   /* room for the "px" suffix drawn on top */
-		lv_obj_align(ta, LV_ALIGN_RIGHT_MID, 0, 0);
 
-		/* "px" suffix sits inside the right end of the pill (text area is right-aligned in the row). */
-		lv_obj_t* unit = lv_label_create(row);
-		lv_label_set_text(unit, "px");
-		lv_obj_set_style_text_font(unit, UI_STYLES_FONT_SMALL, 0);
-		lv_obj_set_style_text_color(unit, lv_color_hex(UI_COLOR_WHITE), 0);
-		lv_obj_set_style_text_opa(unit, PRV_TEXT_DIM_OPA, 0);
-		lv_obj_set_clickable(unit, false);
-		lv_obj_align(unit, LV_ALIGN_RIGHT_MID, -20, 0);
+		/* Create the slider. */
+		lv_obj_t* slider = lv_slider_create(row);
+		prv_indic_sliders[i] = slider;
+		lv_slider_set_range(slider, prv_indic_section_min[i], prv_indic_section_max[i]);
+		lv_obj_set_size(slider, PRV_ROW_W - 40, 10);
+		lv_obj_align(slider, LV_ALIGN_BOTTOM_MID, -3, -22);
+		ui_styles_slider(slider);
+
+		/* Create a label to show the slider value. */
+		lv_obj_t* slider_lbl = lv_label_create(row);
+		lv_obj_set_style_text_font(slider_lbl, UI_STYLES_FONT_LABEL, 0);
+		lv_obj_set_style_text_color(slider_lbl, lv_color_hex(UI_COLOR_WHITE), 0);
+		lv_obj_set_style_text_opa(slider_lbl, PRV_TEXT_DIM_OPA, 0);
+		lv_obj_align(slider_lbl, LV_ALIGN_TOP_RIGHT, -8, 10);
+		
+		/* Make the user data of the slider the label so it can be updated. */
+		lv_obj_set_user_data(slider, slider_lbl);
+
+		/* 
+		* Create an event callback for when the slider is changed and
+		* make the user data in the event the label so we can set the 
+		* text of the label when the event is called.
+		*/
+		lv_obj_add_event_cb(slider, prv_indic_slider_event_cb, LV_EVENT_VALUE_CHANGED, slider_lbl);
+		lv_obj_add_event_cb(slider, prv_indic_slider_event_cb, LV_EVENT_RELEASED, slider_lbl);
 	}
 }
 
@@ -599,30 +621,17 @@ static uint32_t* prv_color_field(prv_color_item_t item)
 	}
 }
 
-static uint16_t* prv_num_field(prv_num_item_t item)
-{
-	switch (item)
-	{
-		case PRV_NUM_NEEDLE_START:
-			return &prv_style->needle_start;
-		case PRV_NUM_NEEDLE_END:
-			return &prv_style->needle_end;
-		default:
-			return &prv_style->indicator_width;
-	}
-}
-
 /** The start can't pass the end and the end can't go below the start, so the limits depend on the other value. */
-static void prv_num_limits(prv_num_item_t item, int32_t* min, int32_t* max)
+static void prv_num_limits(prv_indic_section_row_t item, int32_t* min, int32_t* max)
 {
 	switch (item)
 	{
-		case PRV_NUM_NEEDLE_START:
+		case PRV_INDIC_NEEDLE_START:
 			*min = UI_GAUGE_STYLE_EDITOR_NEEDLE_START_MIN;
 			*max = LV_MIN(UI_GAUGE_STYLE_EDITOR_NEEDLE_START_MAX,
 						(int32_t)prv_style->needle_end - UI_GAUGE_STYLE_EDITOR_NEEDLE_MIN_LENGTH);
 			break;
-		case PRV_NUM_NEEDLE_END:
+		case PRV_INDIC_NEEDLE_END:
 			*min = LV_MAX(UI_GAUGE_STYLE_EDITOR_NEEDLE_END_MIN,
 						(int32_t)prv_style->needle_start + UI_GAUGE_STYLE_EDITOR_NEEDLE_MIN_LENGTH);
 			*max = UI_GAUGE_STYLE_EDITOR_NEEDLE_END_MAX;
@@ -652,11 +661,11 @@ static void prv_sanitize_style(void)
 	prv_style->needle_end = LV_CLAMP(UI_GAUGE_STYLE_EDITOR_NEEDLE_END_MIN, prv_style->needle_end, UI_GAUGE_STYLE_EDITOR_NEEDLE_END_MAX);
 	int32_t min;
 	int32_t max;
-	prv_num_limits(PRV_NUM_NEEDLE_START, &min, &max);
+	prv_num_limits(PRV_INDIC_NEEDLE_START, &min, &max);
 	prv_style->needle_start = LV_CLAMP(min, prv_style->needle_start, max);
-	prv_num_limits(PRV_NUM_NEEDLE_END, &min, &max);
+	prv_num_limits(PRV_INDIC_NEEDLE_END, &min, &max);
 	prv_style->needle_end = LV_CLAMP(min, prv_style->needle_end, max);
-	prv_num_limits(PRV_NUM_INDICATOR_WIDTH, &min, &max);
+	prv_num_limits(PRV_INDIC_WIDTH, &min, &max);
 	prv_style->indicator_width = LV_CLAMP(min, prv_style->indicator_width, max);
 	prv_style->bg_color &= 0xFFFFFF;
 	prv_style->indicator_color &= 0xFFFFFF;
@@ -690,7 +699,37 @@ static void prv_update_color_btn(prv_color_item_t item)
 /** The needle end has no meaning for the arc, so the row is hidden. */
 static void prv_update_indicator_rows(void)
 {
-	lv_obj_set_hidden(prv_num_row[PRV_NUM_NEEDLE_END], prv_style->indicator == UI_GAUGES_INDICATOR_ARC);
+	if (prv_style->indicator == UI_GAUGES_INDICATOR_ARC)
+	{
+		lv_obj_set_hidden(prv_indic_section_row[PRV_INDIC_NEEDLE_END], true);
+		lv_obj_set_hidden(prv_indic_section_row[PRV_INDIC_NEEDLE_START], true);
+	}
+	else
+	{
+		lv_obj_set_hidden(prv_indic_section_row[PRV_INDIC_NEEDLE_END], false);
+		lv_obj_set_hidden(prv_indic_section_row[PRV_INDIC_NEEDLE_START], false);
+	}
+}
+
+static void prv_set_indic_slider(prv_indic_section_row_t row, uint32_t val)
+{
+	lv_slider_set_value(prv_indic_sliders[row], val, LV_ANIM_OFF);
+	lv_obj_t* lbl = lv_obj_get_user_data(prv_indic_sliders[row]);
+	lv_label_set_text_fmt(lbl, "%lu px", val);
+	switch (row)
+	{
+	case PRV_INDIC_NEEDLE_START:
+		prv_style->needle_start = val;
+		break;
+	case PRV_INDIC_NEEDLE_END:
+		prv_style->needle_end = val;
+		break;
+	case PRV_INDIC_WIDTH:
+		prv_style->indicator_width = val;
+		break;
+	case PRV_INDIC_ROW_COUNT:
+		break;
+	}
 }
 
 static void prv_refresh_widgets(void)
@@ -716,10 +755,9 @@ static void prv_refresh_widgets(void)
 	}
 
 	lv_dropdown_set_selected(prv_indicator_dd, (uint32_t)prv_style->indicator);
-	for (uint32_t i = 0; i < PRV_NUM_ITEM_COUNT; i++)
-	{
-		prv_set_ta_value(prv_num_ta[i], *prv_num_field((prv_num_item_t)i));
-	}
+	prv_set_indic_slider(PRV_INDIC_NEEDLE_START, prv_style->needle_start);
+	prv_set_indic_slider(PRV_INDIC_NEEDLE_END, prv_style->needle_end);
+	prv_set_indic_slider(PRV_INDIC_WIDTH, prv_style->indicator_width);
 	prv_update_indicator_rows();
 }
 
@@ -736,18 +774,6 @@ static void prv_set_ta_value(lv_obj_t* ta, uint32_t val)
 	char buf[12];
 	lv_snprintf(buf, sizeof(buf), "%" LV_PRIu32, val);
 	lv_textarea_set_text(ta, buf);
-}
-
-static int32_t prv_num_index(lv_obj_t* ta)
-{
-	for (uint32_t i = 0; i < PRV_NUM_ITEM_COUNT; i++)
-	{
-		if (prv_num_ta[i] == ta)
-		{
-			return (int32_t)i;
-		}
-	}
-	return -1;
 }
 
 static bool prv_is_rgb_ta(lv_obj_t* ta)
@@ -857,37 +883,7 @@ static void prv_commit_ta(lv_obj_t* ta)
 	{
 		return;
 	}
-	int32_t idx = prv_num_index(ta);
-	if (idx >= 0)
-	{
-		prv_commit_num((prv_num_item_t)idx);
-	}
-	else if (prv_is_rgb_ta(ta))
-	{
-		prv_picker_commit_rgb();
-	}
-}
-
-static void prv_commit_num(prv_num_item_t item)
-{
-	uint16_t* field = prv_num_field(item);
-	int32_t min;
-	int32_t max;
-	prv_num_limits(item, &min, &max);
-
-	int32_t val = *field;
-	const char* txt = lv_textarea_get_text(prv_num_ta[item]);
-	if (txt != NULL && txt[0] != '\0')
-	{
-		val = (int32_t)strtoul(txt, NULL, 10);
-		val = LV_CLAMP(min, val, max);
-	}
-	prv_set_ta_value(prv_num_ta[item], (uint32_t)val);
-	if (val != *field)
-	{
-		*field = (uint16_t)val;
-		prv_notify_style_changed();
-	}
+	prv_picker_commit_rgb();
 }
 
 /**********		COLOR PICKER		**********/
@@ -1202,10 +1198,10 @@ static void prv_scr_delete_cb(lv_event_t* e)
 	{
 		prv_color_btn[i] = NULL;
 	}
-	for (uint32_t i = 0; i < PRV_NUM_ITEM_COUNT; i++)
+	for (uint32_t i = 0; i < PRV_INDIC_ROW_COUNT; i++)
 	{
-		prv_num_row[i] = NULL;
-		prv_num_ta[i] = NULL;
+		prv_indic_section_row[i] = NULL;
+		prv_indic_sliders[i] = NULL;
 	}
 	prv_style = NULL;
 	prv_cbs = NULL;
@@ -1335,6 +1331,22 @@ static void prv_indicator_cb(lv_event_t* e)
 	prv_style->indicator = (ui_gauges_indicator_t)lv_dropdown_get_selected(prv_indicator_dd);
 	prv_update_indicator_rows();
 	prv_notify_style_changed();
+}
+
+static void prv_indic_slider_event_cb(lv_event_t* e)
+{
+	lv_event_code_t code = lv_event_get_code(e);
+	if (code == LV_EVENT_VALUE_CHANGED)
+	{
+		for (uint8_t i = 0; i < PRV_INDIC_ROW_COUNT; i++)
+		{
+			/* Get the slider value. */
+			uint8_t val = lv_slider_get_value(prv_indic_sliders[i]);
+
+			/* Update the label in the user data of the slider. */
+			prv_set_indic_slider(i, val);
+		}
+	}
 }
 
 static void prv_preview_btn_cb(lv_event_t* e)
