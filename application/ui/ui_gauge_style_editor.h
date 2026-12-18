@@ -38,6 +38,7 @@ extern "C" {
 /**********     INCLUDES        **********/
 #include "lvgl.h"
 #include "ui_gauges.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 /**********     DEFINES      **********/
@@ -106,6 +107,24 @@ lv_obj_t* ui_gauge_style_editor_create(ui_gauges_style_t* style, const ui_gauge_
  * editor does not exist.
  */
 void ui_gauge_style_editor_refresh();
+
+/**
+ * @brief Adds a font name to the name dropdown of the Data, Description and
+ * Ticks fonts. The text is copied. Only works while the editor exists, so call
+ * it after ui_gauge_style_editor_create() (the dropdowns start empty).
+ * Selecting an item does not change the style yet.
+ * @param name Text of the new item (i.e. "Orbitron").
+ */
+void ui_gauge_style_editor_add_font_name(const char* name);
+
+/**
+ * @brief Adds a font size to the size dropdown of the Data, Description and
+ * Ticks fonts. The text is copied. Only works while the editor exists, so call
+ * it after ui_gauge_style_editor_create() (the dropdowns start empty).
+ * Selecting an item does not change the style yet.
+ * @param size Text of the new item (i.e. "24").
+ */
+void ui_gauge_style_editor_add_font_size(const char* size);
 
 #ifdef __cplusplus
 } /*extern "C"*/

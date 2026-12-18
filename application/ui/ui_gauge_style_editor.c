@@ -11,16 +11,20 @@
 /**********     INCLUDES        **********/
 #include "ui_gauge_style_editor.h"
 #include "ui_helpers/ui_helpers.h"
-#include "ui_helpers/fonts/cg_fonts.h"
+#include "ui_helpers/fonts/cg_fonts.h"		//Declares the fonts used by the UI_STYLES_FONT_* defines of ui_styles.h.
 #include "ui_styles.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /**********		DEFINES		**********/
 #define PRV_SCR_SIZE            480
 #define PRV_ROW_W               352     /* Fits inside the circle for |y - centre| < ~165 px. */
 #define PRV_CTRL_W              148     /* Dropdown / text box width. */
-#define PRV_FONT_DD_W           210     /* Font names are longer than the unit names, give the dropdown more room. */
+#define PRV_FONT_NAME_DD_W      162     /* Font name dropdown. */
+#define PRV_FONT_SIZE_DD_W      60      /* Font size dropdown, sits right of the name dropdown. */
+#define PRV_FONT_DD_GAP         6
+#define PRV_FONT_DD_PAD         10      /* Side padding of the font dropdowns, the default leaves no room for the text. */
 #define PRV_ROW_H               60
 #define PRV_PAD_TOP             44
 #define PRV_PAD_BOTTOM          150     /* Lets the last row scroll up to the centre. */
@@ -52,12 +56,6 @@
 #define PRV_LIGHT_COLOR_THRESHOLD   140
 
 /**********     TYPEDEFS         **********/
-typedef struct
-{
-	const char* name;           //What the dropdown shows.
-	const lv_font_t* font;
-} prv_font_entry_t;
-
 typedef struct
 {
 	const char* name;           //Name of the data on the gauge.
@@ -94,88 +92,14 @@ typedef enum
 	PRV_INDIC_ROW_COUNT,
 } prv_indic_section_row_t;
 
-/**********		FONT LIST		**********/
-/*
- * The fonts the user can choose from. To add a font put a new line in
- * prv_fonts below:
- *      PRV_FONT(<enable flag>, "<name shown in the dropdown>", &<font>)
- * The line is skipped when the enable flag is 0, so an lv_font that is turned
- * off in lv_conf.h or a CG font that is turned off in cg_fonts.h does not end
- * up in the list (and does not cause a link error). A font that has no enable
- * flag can use 1 as the flag. Keep the names short, the dropdown is small.
- */
-#define PRV_FONT_ENABLED_0(name, font)
-#define PRV_FONT_ENABLED_1(name, font)      { name, font },
-#define PRV_FONT_CAT(a, b)                  a##b
-#define PRV_FONT_XCAT(a, b)                 PRV_FONT_CAT(a, b)         /* Extra level so the flag is expanded to 0 or 1 first. */
-#define PRV_FONT(flag, name, font)          PRV_FONT_XCAT(PRV_FONT_ENABLED_, flag)(name, font)
-
-static const prv_font_entry_t prv_fonts[] =
-{
-	/* Montserrat (built into lvgl). */
-	PRV_FONT(LV_FONT_MONTSERRAT_8,  "Montserrat 8",  &lv_font_montserrat_8)
-	PRV_FONT(LV_FONT_MONTSERRAT_10, "Montserrat 10", &lv_font_montserrat_10)
-	PRV_FONT(LV_FONT_MONTSERRAT_12, "Montserrat 12", &lv_font_montserrat_12)
-	PRV_FONT(LV_FONT_MONTSERRAT_14, "Montserrat 14", &lv_font_montserrat_14)
-	PRV_FONT(LV_FONT_MONTSERRAT_16, "Montserrat 16", &lv_font_montserrat_16)
-	PRV_FONT(LV_FONT_MONTSERRAT_18, "Montserrat 18", &lv_font_montserrat_18)
-	PRV_FONT(LV_FONT_MONTSERRAT_20, "Montserrat 20", &lv_font_montserrat_20)
-	PRV_FONT(LV_FONT_MONTSERRAT_22, "Montserrat 22", &lv_font_montserrat_22)
-	PRV_FONT(LV_FONT_MONTSERRAT_24, "Montserrat 24", &lv_font_montserrat_24)
-	PRV_FONT(LV_FONT_MONTSERRAT_26, "Montserrat 26", &lv_font_montserrat_26)
-	PRV_FONT(LV_FONT_MONTSERRAT_28, "Montserrat 28", &lv_font_montserrat_28)
-	PRV_FONT(LV_FONT_MONTSERRAT_28_COMPRESSED, "Montserrat 28 C", &lv_font_montserrat_28_compressed)
-	PRV_FONT(LV_FONT_MONTSERRAT_30, "Montserrat 30", &lv_font_montserrat_30)
-	PRV_FONT(LV_FONT_MONTSERRAT_32, "Montserrat 32", &lv_font_montserrat_32)
-	PRV_FONT(LV_FONT_MONTSERRAT_34, "Montserrat 34", &lv_font_montserrat_34)
-	PRV_FONT(LV_FONT_MONTSERRAT_36, "Montserrat 36", &lv_font_montserrat_36)
-	PRV_FONT(LV_FONT_MONTSERRAT_38, "Montserrat 38", &lv_font_montserrat_38)
-	PRV_FONT(LV_FONT_MONTSERRAT_40, "Montserrat 40", &lv_font_montserrat_40)
-	PRV_FONT(LV_FONT_MONTSERRAT_42, "Montserrat 42", &lv_font_montserrat_42)
-	PRV_FONT(LV_FONT_MONTSERRAT_44, "Montserrat 44", &lv_font_montserrat_44)
-	PRV_FONT(LV_FONT_MONTSERRAT_46, "Montserrat 46", &lv_font_montserrat_46)
-	PRV_FONT(LV_FONT_MONTSERRAT_48, "Montserrat 48", &lv_font_montserrat_48)
-
-	/* CG fonts (cg_fonts.h). */
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_12, "Digital-7 12", &digital_7_italic_12)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_16, "Digital-7 16", &digital_7_italic_16)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_22, "Digital-7 22", &digital_7_italic_22)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_24, "Digital-7 24", &digital_7_italic_24)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_28, "Digital-7 28", &digital_7_italic_28)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_32, "Digital-7 32", &digital_7_italic_32)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_36, "Digital-7 36", &digital_7_italic_36)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_42, "Digital-7 42", &digital_7_italic_42)
-	PRV_FONT(CG_FONT_DIGITAL_7_ITALIC_48, "Digital-7 48", &digital_7_italic_48)
-
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_12, "Museo Black 12", &museo_moderno_black_12)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_16, "Museo Black 16", &museo_moderno_black_16)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_22, "Museo Black 22", &museo_moderno_black_22)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_24, "Museo Black 24", &museo_moderno_black_24)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_28, "Museo Black 28", &museo_moderno_black_28)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_32, "Museo Black 32", &museo_moderno_black_32)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_36, "Museo Black 36", &museo_moderno_black_36)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_42, "Museo Black 42", &museo_moderno_black_42)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_BLACK_48, "Museo Black 48", &museo_moderno_black_48)
-
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_12, "Museo Reg 12", &museo_moderno_regular_12)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_16, "Museo Reg 16", &museo_moderno_regular_16)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_22, "Museo Reg 22", &museo_moderno_regular_22)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_24, "Museo Reg 24", &museo_moderno_regular_24)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_28, "Museo Reg 28", &museo_moderno_regular_28)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_32, "Museo Reg 32", &museo_moderno_regular_32)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_36, "Museo Reg 36", &museo_moderno_regular_36)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_42, "Museo Reg 42", &museo_moderno_regular_42)
-	PRV_FONT(CG_FONT_MUSEO_MODERNO_REGULAR_48, "Museo Reg 48", &museo_moderno_regular_48)
-};
-#define PRV_FONT_COUNT      (sizeof(prv_fonts) / sizeof(prv_fonts[0]))
-
 /**********		STATIC VARIABLES		**********/
 static ui_gauges_style_t* prv_style = NULL;						//The style being edited.
 static const ui_gauge_style_editor_cb_t* prv_cbs = NULL;		//Structure that holds the function call-backs of the UI elements.
 
 static lv_obj_t* prv_scr = NULL;
 static lv_obj_t* prv_list = NULL;
-static lv_obj_t* prv_font_dd[PRV_FONT_ITEM_COUNT] = { NULL };
+static lv_obj_t* prv_font_name_dd[PRV_FONT_ITEM_COUNT] = { NULL };
+static lv_obj_t* prv_font_size_dd[PRV_FONT_ITEM_COUNT] = { NULL };
 static lv_obj_t* prv_color_btn[PRV_COLOR_ITEM_COUNT] = { NULL };
 static lv_obj_t* prv_indicator_dd = NULL;
 static lv_obj_t* prv_indic_section_row[PRV_INDIC_ROW_COUNT] = { NULL };
@@ -248,10 +172,8 @@ static lv_obj_t* prv_create_dropdown(lv_obj_t* row);
 static lv_obj_t* prv_create_number_ta(lv_obj_t* parent);
 static lv_obj_t* prv_create_slider(lv_obj_t* parent);
 
-static const lv_font_t** prv_font_field(prv_font_item_t item);
 static uint32_t* prv_color_field(prv_color_item_t item);
 static void prv_num_limits(prv_indic_section_row_t item, int32_t* min, int32_t* max);
-static int32_t prv_find_font(const lv_font_t* font);		//Index in prv_fonts or -1.
 static void prv_sanitize_style(void);
 static void prv_update_color_btn(prv_color_item_t item);
 static void prv_update_indicator_rows(void);
@@ -282,7 +204,6 @@ static void prv_picker_delete_async(void* picker);
 static void prv_pad_close_async(void* unused);
 static void prv_picker_mode_timer_cb(lv_timer_t* timer);
 static void prv_ta_cb(lv_event_t* e);
-static void prv_font_cb(lv_event_t* e);
 static void prv_color_btn_cb(lv_event_t* e);
 static void prv_indicator_cb(lv_event_t* e);
 static void prv_indic_slider_event_cb(lv_event_t* e);
@@ -505,15 +426,19 @@ static void prv_create_fonts(lv_obj_t* parent)
 	{
 		lv_obj_t* row = prv_create_row(parent, prv_font_titles[i]);
 
-		lv_obj_t* dd = prv_create_dropdown(row);
-		prv_font_dd[i] = dd;
-		lv_obj_set_width(dd, PRV_FONT_DD_W);
-		lv_dropdown_clear_options(dd);
-		for (uint32_t x = 0; x < PRV_FONT_COUNT; x++)
-		{
-			lv_dropdown_add_option(dd, prv_fonts[x].name, LV_DROPDOWN_POS_LAST);
-		}
-		lv_obj_add_event_cb(dd, prv_font_cb, LV_EVENT_VALUE_CHANGED, (void*)(uintptr_t)i);
+		lv_obj_t* size_dd = prv_create_dropdown(row);
+		prv_font_size_dd[i] = size_dd;
+		lv_obj_set_width(size_dd, PRV_FONT_SIZE_DD_W);
+		lv_obj_set_style_pad_hor(size_dd, PRV_FONT_DD_PAD, 0);
+
+		lv_obj_t* name_dd = prv_create_dropdown(row);
+		prv_font_name_dd[i] = name_dd;
+		lv_obj_set_width(name_dd, PRV_FONT_NAME_DD_W);
+		lv_obj_set_style_pad_hor(name_dd, PRV_FONT_DD_PAD, 0);
+		lv_obj_align(name_dd, LV_ALIGN_RIGHT_MID, -(PRV_FONT_SIZE_DD_W + PRV_FONT_DD_GAP), 0);
+		lv_dropdown_clear_options(size_dd);
+		lv_dropdown_clear_options(name_dd);
+
 	}
 }
 
@@ -589,18 +514,6 @@ static void prv_create_indicator(lv_obj_t* parent)
 	}
 }
 
-static const lv_font_t** prv_font_field(prv_font_item_t item)
-{
-	switch (item)
-	{
-		case PRV_FONT_DATA:
-			return &prv_style->data_font;
-		case PRV_FONT_DESC:
-			return &prv_style->desc_font;
-		default:
-			return &prv_style->tick_font;
-	}
-}
 
 static uint32_t* prv_color_field(prv_color_item_t item)
 {
@@ -643,17 +556,12 @@ static void prv_num_limits(prv_indic_section_row_t item, int32_t* min, int32_t* 
 	}
 }
 
-static int32_t prv_find_font(const lv_font_t* font)
-{
-	for (uint32_t i = 0; i < PRV_FONT_COUNT; i++)
-	{
-		if (prv_fonts[i].font == font)
-		{
-			return (int32_t)i;
-		}
-	}
-	return -1;
-}
+
+
+
+
+
+
 
 /** Brings values that came from outside (i.e. a file) inside of the limits. */
 static void prv_sanitize_style(void)
@@ -734,21 +642,6 @@ static void prv_set_indic_slider(prv_indic_section_row_t row, uint32_t val)
 
 static void prv_refresh_widgets(void)
 {
-	for (uint32_t i = 0; i < PRV_FONT_ITEM_COUNT; i++)
-	{
-		int32_t idx = prv_find_font(*prv_font_field((prv_font_item_t)i));
-		if (idx >= 0)
-		{
-			lv_dropdown_set_selected(prv_font_dd[i], (uint32_t)idx);
-			lv_dropdown_set_text(prv_font_dd[i], NULL);
-		}
-		else
-		{
-			/* A font that isn't in the list is in the style, show that instead of a wrong name. */
-			lv_dropdown_set_text(prv_font_dd[i], "Custom");
-		}
-	}
-
 	for (uint32_t i = 0; i < PRV_COLOR_ITEM_COUNT; i++)
 	{
 		prv_update_color_btn((prv_color_item_t)i);
@@ -1192,7 +1085,8 @@ static void prv_scr_delete_cb(lv_event_t* e)
 	prv_indicator_dd = NULL;
 	for (uint32_t i = 0; i < PRV_FONT_ITEM_COUNT; i++)
 	{
-		prv_font_dd[i] = NULL;
+		prv_font_name_dd[i] = NULL;
+		prv_font_size_dd[i] = NULL;
 	}
 	for (uint32_t i = 0; i < PRV_COLOR_ITEM_COUNT; i++)
 	{
@@ -1296,19 +1190,7 @@ static void prv_ta_cb(lv_event_t* e)
 	}
 }
 
-static void prv_font_cb(lv_event_t* e)
-{
-	uint32_t item = (uint32_t)(uintptr_t)lv_event_get_user_data(e);
-	lv_obj_t* dd = lv_event_get_target(e);
-	uint32_t selected = lv_dropdown_get_selected(dd);
-	if (item >= PRV_FONT_ITEM_COUNT || selected >= PRV_FONT_COUNT)
-	{
-		return;
-	}
-	lv_dropdown_set_text(dd, NULL);		/* Show the selected font and not "Custom". */
-	*prv_font_field((prv_font_item_t)item) = prv_fonts[selected].font;
-	prv_notify_style_changed();
-}
+
 
 static void prv_color_btn_cb(lv_event_t* e)
 {
@@ -1514,4 +1396,34 @@ void ui_gauge_style_editor_refresh()
 	}
 	prv_sanitize_style();
 	prv_refresh_widgets();
+}
+
+void ui_gauge_style_editor_add_font_name(const char* name)
+{
+	if (name == NULL)
+	{
+		return;
+	}
+	for (uint32_t i = 0; i < PRV_FONT_ITEM_COUNT; i++)
+	{
+		if (prv_font_name_dd[i] != NULL)
+		{
+			lv_dropdown_add_option(prv_font_name_dd[i], name, LV_DROPDOWN_POS_LAST);
+		}
+	}
+}
+
+void ui_gauge_style_editor_add_font_size(const char* size)
+{
+	if (size == NULL)
+	{
+		return;
+	}
+	for (uint32_t i = 0; i < PRV_FONT_ITEM_COUNT; i++)
+	{
+		if (prv_font_size_dd[i] != NULL)
+		{
+			lv_dropdown_add_option(prv_font_size_dd[i], size, LV_DROPDOWN_POS_LAST);
+		}
+	}
 }
