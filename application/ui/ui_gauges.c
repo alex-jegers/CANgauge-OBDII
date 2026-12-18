@@ -113,7 +113,9 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 	lv_obj_set_style_line_width(_gauge[gauge_idx], 0, LV_PART_ITEMS);
 	lv_scale_set_label_show(_gauge[gauge_idx], false);
     lv_obj_set_style_line_width(_gauge_needle[gauge_idx], prv_gauge_style->indicator_width, LV_PART_MAIN);
-	if (prv_gauge_style->indicator == UI_GAUGES_INDICATOR_ARC)
+    lv_obj_set_style_line_color(_gauge_needle[gauge_idx], lv_color_hex(prv_gauge_style->indicator_color), LV_PART_MAIN);
+
+    if (prv_gauge_style->indicator == UI_GAUGES_INDICATOR_ARC)
 	{
 		/* Delete and nullify the needle if were using an arc. */
 		lv_obj_delete(_gauge_needle[gauge_idx]);
