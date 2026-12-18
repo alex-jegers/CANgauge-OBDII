@@ -343,7 +343,7 @@ void ui_checkboxes_init(lv_obj_t* parent)
 	lv_arclabel_set_text_vertical_align(logo_text, LV_ARCLABEL_TEXT_ALIGN_CENTER);
 	lv_arclabel_set_text(logo_text, "CANgauge");
 	lv_obj_set_style_text_color(logo_text, lv_color_hex(UI_COLOR_WHITE), 0);
-	lv_obj_set_style_text_font(logo_text, &museo_moderno_black_28, 0);
+	lv_obj_set_style_text_font(logo_text, &museo_moderno_black_30, 0);
 	lv_obj_set_style_text_letter_space(logo_text, 3, 0);
 
 	lv_obj_t* subtext = lv_label_create(prv_logo_container);
