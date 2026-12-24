@@ -351,7 +351,7 @@ void ui_checkboxes_init(lv_obj_t* parent)
 	lv_label_set_text(subtext, "OBDII");
 	lv_obj_set_style_text_align(subtext, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_style_text_color(subtext, lv_color_hex(UI_COLOR_WHITE), 0);
-	lv_obj_set_style_text_font(subtext, &museo_moderno_regular_16, 0);
+	lv_obj_set_style_text_font(subtext, &museo_moderno_black_16, 0);
 	lv_obj_set_style_text_opa(subtext, 100, 0);
 
 	/* Gradient: solid from the top down to the first label, then fades out. */
