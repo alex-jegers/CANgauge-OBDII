@@ -67,7 +67,6 @@ typedef struct
 	/**
 	 * @brief Called after any value in the style was changed by the user
 	 * (font selected, color accepted, number committed, indicator changed).
-	 * A good place to save the style to non-volatile memory.
 	 */
 	void (*style_changed)();
 
@@ -80,8 +79,7 @@ typedef struct
 
 	/**
 	 * @brief Called after the user closes a gauge preview and the editor
-	 * screen has been loaded again. The preview replaces the single clicked
-	 * callback of ui_gauges, use this to set the application's callback back.
+	 * screen has been loaded again. 
 	 */
 	void (*preview_closed)();
 } ui_gauge_style_editor_cb_t;
@@ -95,8 +93,8 @@ typedef struct
  * static. Pass the same struct that was given to ui_gauges_init() so the
  * gauges see the changes. Values outside of the UI_GAUGE_STYLE_EDITOR_..._MIN/MAX
  * limits are clamped.
- * @param cbs The application hooks. Has to remain valid for the lifetime of
- * the screen (make it static/const). May be NULL.
+ * @param cbs The application callbacks. Has to remain valid for the lifetime of
+ * the screen. May be NULL and the callback events will be ignored.
  * @return The new screen object.
  */
 lv_obj_t* ui_gauge_style_editor_create(ui_gauges_style_t* style, const ui_gauge_style_editor_cb_t* cbs);

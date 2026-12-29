@@ -168,10 +168,10 @@ static const char* const prv_indic_section_row_titles[PRV_INDIC_ROW_COUNT] = {
 
 /* What the gauges show in the preview, the index is the gauge index. */
 static const prv_preview_gauge_t prv_preview_gauges[4] = {
-	{ "RPM",     "rpm",  0,   8000, 3250.0f },
-	{ "BOOST",   "psi",  0,   30,   14.5f },
-	{ "COOLANT", "F",    100, 260,  195.0f },
-	{ "SPEED",   "mph",  0,   160,  72.0f },
+	{ "Example Desc Label 1",     "rpm",  0,   8000, 3250.0f },
+	{ "Example Desc Label 2",   "psi",  0,   30,   14.5f },
+	{ "Example Desc Label 3", "F",    100, 260,  195.0f },
+	{ "Example Desc Label 4",   "mph",  0,   160,  72.0f },
 };
 
 /**********		STATIC FUNCTION DECLRATIONS		**********/
@@ -1160,7 +1160,7 @@ static void prv_font_dd_cb(lv_event_t* e)
 	lv_obj_t* dd = lv_event_get_target(e);
 	lv_dropdown_set_text(dd, NULL);		//Calling this incase the text was currently set to " ".
 	lv_font_t* old_fonts[PRV_FONT_ITEM_COUNT];
-	lv_font_t** fonts[PRV_FONT_ITEM_COUNT] = { &prv_style->data_font, &prv_style->desc_font, &prv_style->tick_font };
+	const lv_font_t** fonts[PRV_FONT_ITEM_COUNT] = { &prv_style->data_font, &prv_style->desc_font, &prv_style->tick_font };
 	uint8_t* font_sizes[PRV_FONT_ITEM_COUNT] = { &prv_style->data_font_size, &prv_style->desc_font_size, &prv_style->tick_font_size };
 	char* font_names[PRV_FONT_ITEM_COUNT] = { prv_style->data_font_name, prv_style->desc_font_name, prv_style->tick_font_name };
 	
@@ -1186,7 +1186,7 @@ static void prv_font_dd_cb(lv_event_t* e)
 		{
 			*fonts[i] = temp_font;
 			*font_sizes[i] = size;
-			strcpy_s(font_names[i], name_buf_size, name);
+			strcpy(font_names[i], name);	//TODO: Make safer, stm32cube ide string.h doesnt have strcpy_s.
 		}
 	}
 	if (name != NULL)
@@ -1380,9 +1380,10 @@ static void prv_back_cb(lv_event_t* e)
 	if (prv_cbs != NULL && prv_cbs->back != NULL)
 	{
 		prv_cbs->back();
+		/* The back callback loaded another screen, this one isn't needed anymore. Deleting it also resets the statics. */
+		lv_obj_delete_async(prv_scr);
 	}
-	/* The back callback loaded another screen, this one isn't needed anymore. Deleting it also resets the statics. */
-	lv_obj_delete_async(prv_scr);
+
 }
 
 static void prv_sv_cb(lv_event_t* e)
