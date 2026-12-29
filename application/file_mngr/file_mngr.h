@@ -16,13 +16,16 @@ extern "C" {
 #define FILE_MNGR_DEVICE_SETTINGS_DIR		"0:/dev/"
 
 /* Path for settings that are displayed on the settings screen.*/
-#define FILE_MNGR_SETTINGS_FILE_PATH		FILE_MNGR_DEVICE_SETTINGS_DIR"settings_scr.bin"
+#define FILE_MNGR_SETTINGS_FILE_PATH		FILE_MNGR_DEVICE_SETTINGS_DIR"settings_scr"
+
+/* Path for the gauge style struct. */
+#define FILE_MNGR_GAUGE_STYLE_FILE_PATH		FILE_MNGR_DEVICE_SETTINGS_DIR"gauge_style"
 
 /*
  * Path for the pwr monitor on and off thresholds. Holds an array of two floats,
  * the first being the low threshold and second being the high threshold.
  */
-#define FILE_MNGR_PWR_MONITOR_CFG_PATH		FILE_MNGR_DEVICE_SETTINGS_DIR"pwr_monitor.bin"
+#define FILE_MNGR_PWR_MONITOR_CFG_PATH		FILE_MNGR_DEVICE_SETTINGS_DIR"pwr_monitor"
 #define FILE_MNGR_CONFIG_FILE_PATH			"0:/System Data.txt" //Deprecated.
 #define FILE_MNGR_LONGEST_CONFIG_STR_LEN	35						//Deprecated. The longest string in the config file + some margin, useful for allocating memory before reading a string from the config file.
 
