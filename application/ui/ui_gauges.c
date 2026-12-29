@@ -489,6 +489,11 @@ void ui_gauges_init(ui_gauges_style_t* style)
 	}
 }
 
+ui_gauges_style_t* ui_gauges_get_style()
+{
+	return prv_gauge_style;
+}
+
 void ui_gauges_set_gauge_value(float val, uint8_t idx)
 {
 	if (_gauge[idx] == NULL)

@@ -60,6 +60,7 @@ typedef struct ui_gauges_style_struct
  * static, if NULL the default appearance will be used.
  */
 void ui_gauges_init(ui_gauges_style_t* style);
+ui_gauges_style_t* ui_gauges_get_style();
 void ui_gauges_set_gauge_value(float val, uint8_t idx);
 void ui_gauges_create_gauge(const char* name, const char* units, int32_t min, int32_t max, uint8_t gauge_idx);
 void ui_gauges_set_number_of_gauges(uint8_t num_gauges);
