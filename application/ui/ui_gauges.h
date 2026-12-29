@@ -22,11 +22,21 @@ typedef enum
 	UI_GAUGES_INDICATOR_ARC,
 }ui_gauges_indicator_t;
 
+#define PRV_FONT_NAME_STRLEN			30		//Technically the max file name length is 255 but really are we gonna have a font name longer than 30 chars??
 typedef struct ui_gauges_style_struct
 {
 	const lv_font_t* data_font;			//Font of the number showing the data.
+	uint8_t data_font_size;				//Size in px.
+	char data_font_name[PRV_FONT_NAME_STRLEN];
+
 	const lv_font_t* desc_font;			//Font of the label describing the data (i.e. coolant temp).
+	uint8_t desc_font_size;
+	char desc_font_name[PRV_FONT_NAME_STRLEN];
+
 	const lv_font_t* tick_font;			//Font of the small numbers next to the gauge tick marks.
+	uint8_t tick_font_size;
+	char tick_font_name[PRV_FONT_NAME_STRLEN];
+
 	uint32_t bg_color;				//Color hex code of the background.
 	uint32_t indicator_color;			//Color hex code of the needle or the arc, depending on which type of indicator is selected.
 	uint32_t divider_color;				//Color hex code of the divider line that goes between gauge sections.

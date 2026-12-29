@@ -21,9 +21,9 @@
 #define PRV_SCR_SIZE            480
 #define PRV_ROW_W               352     /* Fits inside the circle for |y - centre| < ~165 px. */
 #define PRV_CTRL_W              148     /* Dropdown / text box width. */
-#define PRV_FONT_NAME_DD_W      162     /* Font name dropdown. */
-#define PRV_FONT_SIZE_DD_W      60      /* Font size dropdown, sits right of the name dropdown. */
-#define PRV_FONT_DD_GAP         6
+#define PRV_FONT_NAME_DD_W      187     /* Font name dropdown. */
+#define PRV_FONT_SIZE_DD_W      68      /* Font size dropdown, sits right of the name dropdown. */
+#define PRV_FONT_DD_GAP         10
 #define PRV_FONT_DD_PAD         10      /* Side padding of the font dropdowns, the default leaves no room for the text. */
 #define PRV_ROW_H               60
 #define PRV_PAD_TOP             44
@@ -139,8 +139,25 @@ static lv_style_t prv_style_dd_list;
 static lv_style_t prv_style_dd_list_sel;
 static bool       prv_styles_ready = false;
 
+static const char* const prv_font_name_dd_items = "Default\nMuseo Moderno - Black\nMuseo Moderno\nOrbitron\nSpace Grotesk\nPress Start 2P\nDigital Italic";
+
+static const char* const prv_font_size_dd_items = 
+"9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n"
+"29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n"
+"49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n"
+"69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n"
+"89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n"
+"109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n"
+"129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n"
+"149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n"
+"169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n"
+"189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n"
+"209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n"
+"229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n"
+"249\n250\n251\n252\n253\n254\n255";
+
 static const char* const prv_font_titles[PRV_FONT_ITEM_COUNT] = {
-	"Data", "Description", "Ticks"
+	"Data", "Desc.", "Ticks"
 };
 static const char* const prv_color_titles[PRV_COLOR_ITEM_COUNT] = {
 	"Background", "Indicator", "Divider", "Data text", "Desc. text", "Tick marks"
@@ -198,6 +215,7 @@ static void prv_picker_commit_rgb(void);					//Reads the 3 text areas.
 static void prv_picker_touch_in_obj(lv_obj_t* obj, int32_t* x, int32_t* y);
 
 static void prv_scr_delete_cb(lv_event_t* e);
+static void prv_font_dd_cb(lv_event_t* e);
 static void prv_picker_reset(void);
 static void prv_picker_delete_cb(lv_event_t* e);
 static void prv_picker_delete_async(void* picker);
@@ -430,15 +448,47 @@ static void prv_create_fonts(lv_obj_t* parent)
 		prv_font_size_dd[i] = size_dd;
 		lv_obj_set_width(size_dd, PRV_FONT_SIZE_DD_W);
 		lv_obj_set_style_pad_hor(size_dd, PRV_FONT_DD_PAD, 0);
+		lv_obj_add_event_cb(prv_font_size_dd[i], prv_font_dd_cb, LV_EVENT_VALUE_CHANGED, NULL);
 
 		lv_obj_t* name_dd = prv_create_dropdown(row);
 		prv_font_name_dd[i] = name_dd;
 		lv_obj_set_width(name_dd, PRV_FONT_NAME_DD_W);
 		lv_obj_set_style_pad_hor(name_dd, PRV_FONT_DD_PAD, 0);
 		lv_obj_align(name_dd, LV_ALIGN_RIGHT_MID, -(PRV_FONT_SIZE_DD_W + PRV_FONT_DD_GAP), 0);
+		lv_obj_add_event_cb(prv_font_name_dd[i], prv_font_dd_cb, LV_EVENT_VALUE_CHANGED, NULL);
 		lv_dropdown_clear_options(size_dd);
 		lv_dropdown_clear_options(name_dd);
 
+		lv_dropdown_set_options_static(name_dd, prv_font_name_dd_items);
+		lv_dropdown_set_options_static(size_dd, prv_font_size_dd_items);
+
+		////if (cg_fonts_get_number_of_fonts() != 0)
+		//{
+			//TODO: Implement this later when storing fonts externally is supported.
+			// I'll want to add options to the dropdown if there are fonts stored externally.
+		//}
+		const lv_font_t* const fonts[PRV_FONT_ITEM_COUNT] = { prv_style->data_font, prv_style->desc_font, prv_style->tick_font };
+		uint8_t const font_sizes[PRV_FONT_ITEM_COUNT] = { prv_style->data_font_size, prv_style->desc_font_size, prv_style->tick_font_size };
+		const char* const font_names[PRV_FONT_ITEM_COUNT] = { prv_style->data_font_name, prv_style->desc_font_name, prv_style->tick_font_name };
+		
+
+			/* If the font object is NULL the name and size are invalid, clear out the dd's. */
+
+			if (fonts[i] == NULL)
+			{
+				lv_dropdown_set_selected(prv_font_name_dd[i], 0);
+				lv_dropdown_set_text(prv_font_size_dd[i], " ");
+				continue;
+			}
+			/* Figure out which index the font name is in the dd and set the dd to that index. 
+			* If it's not in there, skip it. 
+			*/
+			int32_t x = lv_dropdown_get_option_index(prv_font_name_dd[i], prv_style->data_font_name);
+			if (x != -1)	{ lv_dropdown_set_selected(prv_font_name_dd[i], x); }
+			else			{ lv_dropdown_set_text(prv_font_name_dd[i], " "); }
+			
+			if (font_sizes[i] > 9)	{ lv_dropdown_set_selected(prv_font_size_dd[i], font_sizes[i] - 9); }
+			else					{ lv_dropdown_set_text(prv_font_size_dd[i], " "); }
 	}
 }
 
@@ -1099,6 +1149,50 @@ static void prv_scr_delete_cb(lv_event_t* e)
 	}
 	prv_style = NULL;
 	prv_cbs = NULL;
+}
+
+static void prv_font_dd_cb(lv_event_t* e)
+{
+	/* 
+	* Update all the font fields in prv_style, delete the old font objects,
+	* create new font objects.
+	* */
+	lv_obj_t* dd = lv_event_get_target(e);
+	lv_dropdown_set_text(dd, NULL);		//Calling this incase the text was currently set to " ".
+	lv_font_t* old_fonts[PRV_FONT_ITEM_COUNT];
+	lv_font_t** fonts[PRV_FONT_ITEM_COUNT] = { &prv_style->data_font, &prv_style->desc_font, &prv_style->tick_font };
+	uint8_t* font_sizes[PRV_FONT_ITEM_COUNT] = { &prv_style->data_font_size, &prv_style->desc_font_size, &prv_style->tick_font_size };
+	char* font_names[PRV_FONT_ITEM_COUNT] = { prv_style->data_font_name, prv_style->desc_font_name, prv_style->tick_font_name };
+	
+	const uint8_t name_buf_size = 30;		//Sized to match the size of PRV_FONT_NAME_STRLEN in ui_gauges.c.
+	char* name = (char*)lv_malloc(name_buf_size);	
+
+	for (uint8_t i = 0; i < PRV_FONT_ITEM_COUNT; i++)
+	{
+		if (name != NULL)
+		{
+			lv_dropdown_get_selected_str(prv_font_name_dd[i], name, name_buf_size);
+		}
+		uint8_t size = lv_dropdown_get_selected(prv_font_size_dd[i]) + 9;	//Get the font size from the dropdown.
+		if (*fonts[i] != NULL)
+		{
+			cg_fonts_delete_font(*fonts[i]);
+		}
+		
+
+		/* Make sure we can create the new font. */
+		lv_font_t* temp_font = cg_fonts_get_builtin_font(name, size);
+		if (temp_font != NULL)
+		{
+			*fonts[i] = temp_font;
+			*font_sizes[i] = size;
+			strcpy_s(font_names[i], name_buf_size, name);
+		}
+	}
+	if (name != NULL)
+	{
+		lv_free(name);
+	}
 }
 
 static void prv_picker_reset(void)
