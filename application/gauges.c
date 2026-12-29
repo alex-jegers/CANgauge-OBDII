@@ -395,6 +395,8 @@ static void prv_gauge_view_btn_cb(lv_event_t* e)
 	/* Load the gauges into the UI and set the ISO15675 query on CAN. */
 	if (prv_load_gauges(str, num_gauges) == num_gauges)
 	{
+		/* This callback can be changed by the style editor so we have to set it again here. */
+		ui_gauges_set_gauge_single_clicked_cb(prv_gauge_event_cb);
 		ui_load_gauge_screen();
 	}
 }
