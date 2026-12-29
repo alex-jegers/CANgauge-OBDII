@@ -536,7 +536,22 @@ void ui_gauges_set_gauge_value(float val, uint8_t idx)
 
 void ui_gauges_create_gauge(const char* name, const char* units, int32_t min, int32_t max, uint8_t gauge_idx)
 {
-	prv_load_gauge(min, max, name, units, gauge_idx);
+	uint8_t num = prv_num_gauges - 1;
+	const int8_t flipped[4][4] =	//[number of gauges] [index], 1 = flip, 0 = normal, -1 = impossible combo.
+	{		{ 0, -1, -1, -1 },
+			{ 0, 1, -1, -1},
+			{ 0, 0, 1, -1 },
+			{ 0, 1, 0, 1 }
+	};
+	int8_t flip = flipped[num][gauge_idx];
+	if (flip == 1)
+	{
+		prv_load_gauge(max, min, name, units, gauge_idx);	//Swap max and min.
+	}
+	else
+	{
+		prv_load_gauge(min, max, name, units, gauge_idx);	//Leave normal.
+	}
 }
 
 void ui_gauges_set_number_of_gauges(uint8_t num_gauges)
