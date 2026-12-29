@@ -8,6 +8,7 @@
 #include "ui/ui_parent.h"
 #include "ui/ui_styles.h"
 #include "ui/ui_gauges.h"
+#include "ui/ui_gauge_style_editor.h"
 #include "cangauge.h"   //All the kernel files.
 
 #include "version.h"
@@ -30,21 +31,25 @@ static TimerHandle_t prv_cg_obd_init_timer = NULL;
 /**********		STATIC FUNCTION DECLRATIONS		**********/
 static void prv_cg_obd_init_task(void* args);
 
+/* This is all stuff for the settings screen. */
 static void prv_brightness_slider_handler(uint8_t pct);		//Handler for the brightness slider being changed.
+static void prv_edit_gauges_cb();							//Called when the edit gauges button is pressed.
 static void prv_settings_changed_handler();					//Handler for the following: Brightness slider released, any uints dropdown changed, the keypad being closed after editing the data log rate TA.
-static void prv_get_settings_scr_values_from_eeprom();		//Updates the brightness slider position and unit drop down boxes with the values saved in eeprom.
-
-static void prv_file_saved_cb(FRESULT res);					//Callback from filesys for when the file save for the settings completes.
 static void prv_data_trsnf_start_handler();
 static void prv_data_trsnf_stop_handler();
 static void prv_auto_on_th_btn_handler(lv_event_t* e);		//Handler for the auto on threshold button.
-static void prv_save_on_off_thresholds_to_eeprom();			//What the function says.
-static void prv_get_on_off_thresholds_from_eeprom();
-
 static void prv_restore_defaults_btn_cb(lv_event_t* e);	    //Handler for the restore defaults button being pressed. Write the default VIN file and system info.
 static void prv_refresh_btn_cb(lv_event_t* e);			    //Handler for the refresh button being pressed. Just triggers a SW reset.
-static void prv_low_power_mode_cb();                        //Call back for when the device is entering low power mode.
+static void prv_save_on_off_thresholds_to_eeprom();			//What the function says.
+static void prv_get_on_off_thresholds_from_eeprom();
+static void prv_get_settings_scr_values_from_eeprom();		//Updates the brightness slider position and unit drop down boxes with the values saved in eeprom.
 static void prv_update_units();							    //Updates the units for the gauges based on what's in the config file.
+static void prv_file_saved_cb(FRESULT res);					//Callback from filesys for when the file save for the settings UI completes.
+
+/* For the gauge editor screen. */
+static void prv_gauge_editor_back_cb();
+
+static void prv_low_power_mode_cb();                        //Call back for when the device is entering low power mode.
 
 static void prv_cg_obd_init_timer_cb(TimerHandle_t timer);  //Just a 3ish second timer to make sure the loading screen has been displayed for long enough.
 
@@ -102,8 +107,116 @@ static void prv_cg_obd_init_task(void* args)
 		}
 	}
 
-    /* Notify file manager to run once to update the file list. */
-	file_mngr_notify();
+	/* Load the UI. */
+	/* Get the parent object to pass to the sub-module UIs. */
+	lv_obj_t* parent = ui_parent_init();
+
+	/* Call this first so it appears in the first slot of the parent screen. */
+	ui_checkboxes_init(parent);
+
+	/* Assign the function callbacks for the settings screen and start that up next. */
+	static ui_settings_screen_cb_t cbs;
+	cbs.brightness_changed = prv_brightness_slider_handler;
+	cbs.brightness_slider_released = prv_settings_changed_handler;
+	cbs.unit_changed = prv_settings_changed_handler;
+	cbs.log_period_changed = prv_settings_changed_handler;
+	cbs.data_transfer_start = prv_data_trsnf_start_handler;
+	cbs.data_transfer_stop = prv_data_trsnf_stop_handler;
+	cbs.calibrate_auto_on_off = prv_auto_on_th_btn_handler;
+	cbs.update_firmware = btldr_load;
+	cbs.restore_defaults = prv_restore_defaults_btn_cb;
+	cbs.refresh = prv_refresh_btn_cb;
+	cbs.edit_gauge = prv_edit_gauges_cb;
+	ui_settings_screen_create(parent, &cbs);
+
+	/* Init the graph screen so it appears third on the parent. */
+	ui_graph_init(parent);
+
+	/* Init the gauges module for displaying gauges. */
+    static ui_gauges_style_t default_style =
+    {
+        .data_font = &lv_font_montserrat_42,
+        .desc_font = &lv_font_montserrat_24,
+        .tick_font = &lv_font_montserrat_22,
+        .bg_color =         UI_COLOR_BLACK,
+        .indicator_color =  UI_COLOR_RED,
+        .divider_color =    UI_COLOR_DARK_GRAY,
+        .data_lbl_color = UI_COLOR_WHITE,
+        .desc_lbl_color = UI_COLOR_WHITE,
+        .tick_color = UI_COLOR_WHITE,
+        .indicator = UI_GAUGES_INDICATOR_NEEDLE,
+        .needle_start = 80,
+        .needle_end = 200,
+        .indicator_width = 8,
+    };
+
+    const char* const fallback_font_name = "Space Grotesk";
+    res = filesys_read_from_file(&default_style, sizeof(ui_gauges_style_t), FILE_MNGR_GAUGE_STYLE_FILE_PATH);
+    if (res == FR_OK)
+    {
+    	//The file exists and was opened.
+    	/* Create the fonts needed if we have the info for them. */
+    	const char* data_font_name = default_style.data_font_name;
+    	uint8_t data_size = default_style.data_font_size;
+    	default_style.data_font = cg_fonts_get_builtin_font(data_font_name, data_size);
+    	if (default_style.data_font == NULL)
+    	{
+    		default_style.data_font = cg_fonts_get_builtin_font(fallback_font_name, 42);
+        	strcpy(default_style.data_font_name, fallback_font_name);
+        	default_style.data_font_size = 42;
+    	}
+
+    	const char* desc_font_name = default_style.desc_font_name;
+    	uint8_t desc_size = default_style.desc_font_size;
+    	default_style.desc_font = cg_fonts_get_builtin_font(desc_font_name, desc_size);
+    	if (default_style.desc_font == NULL)
+    	{
+    		default_style.desc_font = cg_fonts_get_builtin_font(fallback_font_name, 24);
+        	strcpy(default_style.desc_font_name, fallback_font_name);
+        	default_style.desc_font_size = 24;
+
+    	}
+
+    	const char* tick_font_name = default_style.tick_font_name;
+    	uint8_t tick_size = default_style.tick_font_size;
+    	default_style.tick_font = cg_fonts_get_builtin_font(tick_font_name, tick_size);
+    	if (default_style.tick_font == NULL)
+    	{
+    		default_style.tick_font = cg_fonts_get_builtin_font(fallback_font_name, 22);
+    		strcpy(default_style.tick_font_name, fallback_font_name);
+    		default_style.tick_font_size = 22;
+    	}
+
+    }
+    else if (res == FR_NO_FILE || res == FR_NO_PATH)
+    {
+    	//The file hasnt been created.
+    	/* Create the fonts needed if we have the info for them. */
+    	default_style.data_font = cg_fonts_get_builtin_font(fallback_font_name, 42);
+    	strcpy(default_style.data_font_name, fallback_font_name);
+    	default_style.data_font_size = 42;
+
+    	default_style.desc_font = cg_fonts_get_builtin_font(fallback_font_name, 24);
+    	strcpy(default_style.desc_font_name, fallback_font_name);
+    	default_style.desc_font_size = 24;
+
+
+    	default_style.tick_font = cg_fonts_get_builtin_font(fallback_font_name, 22);
+    	strcpy(default_style.tick_font_name, fallback_font_name);
+    	default_style.tick_font_size = 22;
+
+
+    	filesys_save_to_file(&default_style, sizeof(ui_gauges_style_t), FILE_MNGR_GAUGE_STYLE_FILE_PATH, prv_file_saved_cb);
+    }
+    else
+    {
+    	//Some other EEPROM error.
+    }
+    ui_gauges_init(&default_style);
+
+    /* Start and notify file manager to run once to update the file list. */
+   	file_mngr_run();
+    file_mngr_notify();
 	pwr_monitor_add_low_pwr_mode_cb((void(*))file_mngr_stop);
 
 	/* Update the settings screen menu items with what is saved in EEPROM. */
@@ -324,52 +437,27 @@ static void prv_update_units()
 
 }
 
+static void prv_edit_gauges_cb()
+{
+	static ui_gauge_style_editor_cb_t editor_cbs =
+	{
+		.back = prv_gauge_editor_back_cb,
+
+	};
+	ui_gauges_style_t* style = ui_gauges_get_style();
+	lv_screen_load(ui_gauge_style_editor_create(style, &editor_cbs));
+}
+
+static void prv_gauge_editor_back_cb()
+{
+	ui_parent_load();
+	ui_gauges_style_t* style = ui_gauges_get_style();
+	filesys_save_to_file(style, sizeof(ui_gauges_style_t), FILE_MNGR_GAUGE_STYLE_FILE_PATH, prv_file_saved_cb);
+}
+
 /**********		GLOBAL FUNCTION DEFINITIONS		**********/
 void cg_obd_initialize()
 {
-	/* Load the UI. */
-	/* Get the parent object to pass to the sub-module UIs. */
-	lv_obj_t* parent = ui_parent_init();
-
-	/* Call this first so it appears in the first slot of the parent screen. */
-	ui_checkboxes_init(parent);
-
-	/* Assign the function callbacks for the settings screen and start that up next. */
-	static ui_settings_screen_cb_t cbs;
-	cbs.brightness_changed = prv_brightness_slider_handler;
-	cbs.brightness_slider_released = prv_settings_changed_handler;
-	cbs.unit_changed = prv_settings_changed_handler;
-	cbs.log_period_changed = prv_settings_changed_handler;
-	cbs.data_transfer_start = prv_data_trsnf_start_handler;
-	cbs.data_transfer_stop = prv_data_trsnf_stop_handler;
-	cbs.calibrate_auto_on_off = prv_auto_on_th_btn_handler;
-	cbs.update_firmware = btldr_load;
-	cbs.restore_defaults = prv_restore_defaults_btn_cb;
-	cbs.refresh = prv_refresh_btn_cb;
-	ui_settings_screen_create(parent, &cbs);
-
-	/* Init the graph screen so it appears third on the parent. */
-	ui_graph_init(parent);
-
-	/* Init the gauges module for displaying gauges. */
-    static ui_gauges_style_t default_style =
-    {
-        .data_font = &lv_font_montserrat_42,
-        .desc_font = &lv_font_montserrat_24,
-        .tick_font = &lv_font_montserrat_26,
-        .bg_color =         UI_COLOR_YELLOW,
-        .indicator_color =  UI_COLOR_RED,
-        .divider_color =    UI_COLOR_DARK_GRAY,
-        .data_lbl_color = UI_COLOR_BLACK,
-        .desc_lbl_color = UI_COLOR_BLACK,
-        .tick_color = UI_COLOR_BLACK,
-        .indicator = UI_GAUGES_INDICATOR_ARC,
-        .needle_start = 80,
-        .needle_end = 200,
-        .indicator_width = 8,
-    };
-    ui_gauges_init(&default_style);
-
 	/* Init and load the loading screen UI. */
 	ui_loading_scr_init();
     ui_loading_scr_set_text(PRV_LOADING_SCREEN_TEXT VERSION);
