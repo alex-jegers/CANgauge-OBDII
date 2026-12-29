@@ -98,6 +98,7 @@ typedef struct
 	void (*update_firmware)();
 	void (*restore_defaults)();
 	void (*refresh)();
+	void (*edit_gauge)();
 } ui_settings_screen_cb_t;
 
 /**********		GLOBAL FUNCTION DECLRATIONS		**********/
