@@ -498,6 +498,15 @@ void ui_gauges_init(ui_gauges_style_t* style)
 	}
 }
 
+void ui_gauges_clean()
+{
+	if (_gauge_scr != NULL)
+	{
+		lv_obj_delete(_gauge_scr);
+		_gauge_scr = NULL;
+	}
+}
+
 ui_gauges_style_t* ui_gauges_get_style()
 {
 	return prv_gauge_style;
