@@ -58,7 +58,7 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 		{220, 100, -20, 0 },
 		{195, 285, 105, 15 } };
 
-
+	const uint8_t divider_line_thickness = 5;
 
 	/* Figure out our range. */
 	const float major_tick_steps_lut[] = {0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 100000};
@@ -297,15 +297,24 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 
 	/* Make the label that displays the units. */
 	gauge_units_lbl[gauge_idx] = lv_label_create(_gauge_scr);
-	int32_t units_lbl_pos_y = data_lbl_pos_y + 30;
-	int32_t units_lbl_pos_x = data_lbl_pos_x;
-
 	lv_label_set_text(gauge_units_lbl[gauge_idx], secondary_lbl);
-	lv_obj_set_style_text_font(gauge_units_lbl[gauge_idx], &lv_font_montserrat_20, LV_PART_MAIN);
-	lv_obj_set_style_text_color(gauge_units_lbl[gauge_idx],
+	lv_obj_set_style_text_font(gauge_units_lbl[gauge_idx], &lv_font_montserrat_18, LV_PART_MAIN);
+	lv_obj_update_layout(_gauge_data_lbl[gauge_idx]);	//Call to this to force a coordinate calculation otherwise get height returns 0.
+	lv_obj_update_layout(gauge_units_lbl[gauge_idx]);
+	int32_t data_lbl_height = lv_obj_get_height(_gauge_data_lbl[gauge_idx]);
+	int32_t units_lbl_height = lv_obj_get_height(gauge_units_lbl[gauge_idx]);
+	int32_t units_lbl_pos_y = data_lbl_pos_y + (data_lbl_height / 2) + (units_lbl_height / 2);
+	int32_t units_lbl_pos_x[4][4] = {
+		{ data_lbl_pos_x, 0, 0, 0 },
+		{ (lv_obj_get_width(gauge_units_lbl[gauge_idx]) / -2) - 15, (lv_obj_get_width(gauge_units_lbl[gauge_idx]) / 2) + 15, 0, 0 },
+		{ data_lbl_pos_x, data_lbl_pos_x, data_lbl_pos_x, 0 },
+		{ data_lbl_pos_x, data_lbl_pos_x, data_lbl_pos_x, data_lbl_pos_x}
+	};
+
+lv_obj_set_style_text_color(gauge_units_lbl[gauge_idx],
 				lv_color_hex(prv_gauge_style->data_lbl_color), LV_PART_MAIN);
 	lv_obj_set_style_text_align(gauge_units_lbl[gauge_idx], LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
-	lv_obj_align(gauge_units_lbl[gauge_idx], LV_ALIGN_CENTER, units_lbl_pos_x, units_lbl_pos_y);
+	lv_obj_align(gauge_units_lbl[gauge_idx], LV_ALIGN_CENTER, units_lbl_pos_x[prv_num_gauges - 1][gauge_idx], units_lbl_pos_y);
 
 	/* Do this if were on the last gauge to be loaded in. */
 	if (gauge_idx == prv_num_gauges - 1)
@@ -331,7 +340,7 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 		/*Create style for the divider lines. */
 		static lv_style_t style_line;
 		lv_style_init(&style_line);
-		lv_style_set_line_width(&style_line, 7);
+		lv_style_set_line_width(&style_line, divider_line_thickness);
 		lv_style_set_line_color(&style_line, lv_color_hex(prv_gauge_style->divider_color));
 		lv_style_set_border_color(&style_line, lv_color_hex(prv_gauge_style->divider_color));
 		lv_style_set_bg_color(&style_line, lv_color_hex(prv_gauge_style->divider_color));
@@ -340,7 +349,7 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 		{
 
 			lv_obj_t* divider_line = lv_obj_create(_gauge_scr);
-			lv_obj_set_size(divider_line, 7, 400);
+			lv_obj_set_size(divider_line, divider_line_thickness, 400);
 			lv_obj_add_style(divider_line, &style_line, 0);
 			lv_obj_center(divider_line);
 		}
@@ -348,7 +357,7 @@ static void prv_load_gauge(int32_t min_val, int32_t max_val, const char* primary
 		{
 
 			lv_obj_t* divider_line = lv_obj_create(_gauge_scr);
-			lv_obj_set_size(divider_line, 400, 7);
+			lv_obj_set_size(divider_line, 400, divider_line_thickness);
 			lv_obj_add_style(divider_line, &style_line, 0);
 			lv_obj_center(divider_line);
 		}
@@ -525,17 +534,27 @@ void ui_gauges_set_gauge_value(float val, uint8_t idx)
 	}
 
 
-	if (val < 10)
-	{
-		lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.2f", val);
-		return;
-	}
-	if (val < 100)
+	if (abs(val) < 100)
 	{
 		lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.1f", val);
-		return;
 	}
-	lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.0f", val);
+	if (abs(val) < 10)
+	{
+		lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.2f", val);
+	}
+	if (abs(val) >= 100)
+	{
+		lv_label_set_text_fmt(_gauge_data_lbl[idx], "%.0f", val);
+	}
+
+	lv_obj_update_layout(_gauge_data_lbl[idx]);
+	int32_t data_lbl_pos_x_lut[4][4] = {
+	{ 0, 0, 0, 0 },
+	{ (lv_obj_get_width(_gauge_data_lbl[idx]) / 2 * -1) - 15, (lv_obj_get_width(_gauge_data_lbl[idx]) / 2) + 15, 0, 0},
+	{ 0, -80, 80, 0 },
+	{ -60, 60, -60, 60 } };
+
+	lv_obj_set_x(_gauge_data_lbl[idx], data_lbl_pos_x_lut[prv_num_gauges - 1][idx]);
 	return;
 }
 
