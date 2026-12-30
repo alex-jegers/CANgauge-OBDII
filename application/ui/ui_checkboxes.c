@@ -22,6 +22,7 @@ static lv_obj_t* prv_gauge_select_btn_container;	//The container that holds the 
 static lv_obj_t* prv_view_btn;						//The view button.
 static lv_obj_t* prv_clear_btn;						//The clear button. 
 static lv_obj_t* prv_logo_container;				//The logo, fixed at the top center.
+static lv_font_t* prv_museo_moderno_reg_16;			//Font for "OBDII"
 
 /* Internal Event Handlers */
 static void prv_gauge_select_checkbox_handler(lv_event_t* e);
@@ -351,7 +352,8 @@ void ui_checkboxes_init(lv_obj_t* parent)
 	lv_label_set_text(subtext, "OBDII");
 	lv_obj_set_style_text_align(subtext, LV_TEXT_ALIGN_CENTER, 0);
 	lv_obj_set_style_text_color(subtext, lv_color_hex(UI_COLOR_WHITE), 0);
-	lv_obj_set_style_text_font(subtext, &museo_moderno_black_16, 0);
+	prv_museo_moderno_reg_16 = cg_fonts_get_builtin_font("Museo Moderno", 16);
+	lv_obj_set_style_text_font(subtext, prv_museo_moderno_reg_16, 0);
 	lv_obj_set_style_text_opa(subtext, 100, 0);
 
 	/* Gradient: solid from the top down to the first label, then fades out. */
