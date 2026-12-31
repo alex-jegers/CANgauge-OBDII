@@ -135,9 +135,6 @@ static void prv_cg_obd_init_task(void* args)
 	/* Init the gauges module for displaying gauges. */
     static ui_gauges_style_t default_style =
     {
-        .data_font = &lv_font_montserrat_42,
-        .desc_font = &lv_font_montserrat_24,
-        .tick_font = &lv_font_montserrat_22,
         .bg_color =         UI_COLOR_BLACK,
         .indicator_color =  UI_COLOR_RED,
         .divider_color =    UI_COLOR_DARK_GRAY,
@@ -145,12 +142,15 @@ static void prv_cg_obd_init_task(void* args)
         .desc_lbl_color = UI_COLOR_WHITE,
         .tick_color = UI_COLOR_WHITE,
         .indicator = UI_GAUGES_INDICATOR_NEEDLE,
-        .needle_start = 80,
+        .needle_start = 115,
         .needle_end = 200,
         .indicator_width = 8,
     };
 
-    const char* const fallback_font_name = "Space Grotesk";
+    const char* const fallback_font_name = "Roboto";
+    const uint8_t data_text_size = 36;
+    const uint8_t desc_text_size = 24;
+    const uint8_t tick_text_size = 22;
     res = filesys_read_from_file(&default_style, sizeof(ui_gauges_style_t), FILE_MNGR_GAUGE_STYLE_FILE_PATH);
     if (res == FR_OK)
     {
@@ -161,9 +161,9 @@ static void prv_cg_obd_init_task(void* args)
     	default_style.data_font = cg_fonts_get_builtin_font(data_font_name, data_size);
     	if (default_style.data_font == NULL)
     	{
-    		default_style.data_font = cg_fonts_get_builtin_font(fallback_font_name, 42);
+    		default_style.data_font = cg_fonts_get_builtin_font(fallback_font_name, data_text_size);
         	strcpy(default_style.data_font_name, fallback_font_name);
-        	default_style.data_font_size = 42;
+        	default_style.data_font_size = data_text_size;
     	}
 
     	const char* desc_font_name = default_style.desc_font_name;
@@ -171,9 +171,9 @@ static void prv_cg_obd_init_task(void* args)
     	default_style.desc_font = cg_fonts_get_builtin_font(desc_font_name, desc_size);
     	if (default_style.desc_font == NULL)
     	{
-    		default_style.desc_font = cg_fonts_get_builtin_font(fallback_font_name, 24);
+    		default_style.desc_font = cg_fonts_get_builtin_font(fallback_font_name, desc_text_size);
         	strcpy(default_style.desc_font_name, fallback_font_name);
-        	default_style.desc_font_size = 24;
+        	default_style.desc_font_size = desc_text_size;
 
     	}
 
@@ -182,9 +182,9 @@ static void prv_cg_obd_init_task(void* args)
     	default_style.tick_font = cg_fonts_get_builtin_font(tick_font_name, tick_size);
     	if (default_style.tick_font == NULL)
     	{
-    		default_style.tick_font = cg_fonts_get_builtin_font(fallback_font_name, 22);
+    		default_style.tick_font = cg_fonts_get_builtin_font(fallback_font_name, tick_text_size);
     		strcpy(default_style.tick_font_name, fallback_font_name);
-    		default_style.tick_font_size = 22;
+    		default_style.tick_font_size = tick_text_size;
     	}
 
     }
@@ -192,18 +192,18 @@ static void prv_cg_obd_init_task(void* args)
     {
     	//The file hasnt been created.
     	/* Create the fonts needed if we have the info for them. */
-    	default_style.data_font = cg_fonts_get_builtin_font(fallback_font_name, 42);
+    	default_style.data_font = cg_fonts_get_builtin_font(fallback_font_name, data_text_size);
     	strcpy(default_style.data_font_name, fallback_font_name);
-    	default_style.data_font_size = 42;
+    	default_style.data_font_size = data_text_size;
 
-    	default_style.desc_font = cg_fonts_get_builtin_font(fallback_font_name, 24);
+    	default_style.desc_font = cg_fonts_get_builtin_font(fallback_font_name, desc_text_size);
     	strcpy(default_style.desc_font_name, fallback_font_name);
-    	default_style.desc_font_size = 24;
+    	default_style.desc_font_size = desc_text_size;
 
 
-    	default_style.tick_font = cg_fonts_get_builtin_font(fallback_font_name, 22);
+    	default_style.tick_font = cg_fonts_get_builtin_font(fallback_font_name, tick_text_size);
     	strcpy(default_style.tick_font_name, fallback_font_name);
-    	default_style.tick_font_size = 22;
+    	default_style.tick_font_size = tick_text_size;
 
 
     	filesys_save_to_file(&default_style, sizeof(ui_gauges_style_t), FILE_MNGR_GAUGE_STYLE_FILE_PATH, prv_file_saved_cb);
