@@ -138,10 +138,9 @@ static lv_style_t prv_style_ctrl_focused;
 static lv_style_t prv_style_dd_list;
 static lv_style_t prv_style_dd_list_sel;
 static bool       prv_styles_ready = false;
-/* Font previews are shared by all three dropdowns. */
-static lv_font_t * prv_font_previews[9] = { NULL };
+static lv_font_t* prv_font_previews[9] = { NULL };
 
-static const char* const prv_font_name_dd_items = "Default\nMuseo Bold\nMuseo Moderno\nOrbitron\nSpace Grotesk\nPress Start\nDigital Italic\n"
+static const char* const prv_font_name_dd_items = "Museo Bold\nMuseo Moderno\nOrbitron\nSpace Grotesk\nPress Start\nDigital Italic\n"
 													"Roboto\nSansation";
 
 static const char* const prv_font_size_dd_items = 
@@ -458,9 +457,10 @@ static void prv_create_fonts(lv_obj_t* parent)
 
 		lv_dropdown_set_options_static(name_dd, prv_font_name_dd_items);
         lv_obj_t* font_list = lv_dropdown_get_list(name_dd);
-        /* Keep the label for LVGL's native option geometry and hit testing. */
         lv_obj_set_style_text_opa(lv_obj_get_child(font_list, 0), LV_OPA_TRANSP, 0);
-        lv_obj_add_event_cb(font_list, prv_font_list_draw_cb, LV_EVENT_DRAW_MAIN_END, name_dd);
+        lv_obj_set_style_text_opa(font_list, LV_OPA_TRANSP, LV_PART_SELECTED | LV_STATE_CHECKED);
+        lv_obj_set_style_text_opa(font_list, LV_OPA_TRANSP, LV_PART_SELECTED | LV_STATE_PRESSED);
+        lv_obj_add_event_cb(font_list, prv_font_list_draw_cb, LV_EVENT_DRAW_POST, name_dd);
 		lv_dropdown_set_options_static(size_dd, prv_font_size_dd_items);
 
 		////if (cg_fonts_get_number_of_fonts() != 0)
@@ -488,7 +488,7 @@ static void prv_create_fonts(lv_obj_t* parent)
 			if (x != -1)	{ lv_dropdown_set_selected(prv_font_name_dd[i], x); }
 			else			{ lv_dropdown_set_text(prv_font_name_dd[i], " "); }
 			
-			if (font_sizes[i] >= 9)	{ lv_dropdown_set_selected(prv_font_size_dd[i], font_sizes[i] - 9); }
+			if (font_sizes[i] > 9)	{ lv_dropdown_set_selected(prv_font_size_dd[i], font_sizes[i] - 9); }
 			else					{ lv_dropdown_set_text(prv_font_size_dd[i], " "); }
 	}
 }
@@ -1156,44 +1156,34 @@ static void prv_scr_delete_cb(lv_event_t* e)
 	prv_cbs = NULL;
 }
 
-/* Draw the existing LVGL dropdown options in their respective typefaces.
- * LVGL stores options as one multiline label, so a style alone cannot change
- * the font of individual lines. The dropdown still handles selection/scrolling. */
 static void prv_font_list_draw_cb(lv_event_t* e)
 {
     lv_obj_t* list = lv_event_get_current_target(e);
     lv_obj_t* dd = lv_event_get_user_data(e);
     lv_obj_t* label = lv_obj_get_child(list, 0);
-    if (label == NULL) return;
-
+    if (!label) return;
     lv_area_t area;
     lv_obj_get_coords(label, &area);
     const lv_font_t* base = lv_obj_get_style_text_font(label, 0);
     int32_t pitch = lv_font_get_line_height(base) + lv_obj_get_style_text_line_space(label, 0);
-    uint32_t count = lv_dropdown_get_option_count(dd);
-    lv_layer_t* layer = lv_event_get_layer(e);
-    for (uint32_t i = 0; i < count; i++) {
+    const char* options = lv_dropdown_get_options(dd);
+    for (uint32_t i = 0; i < lv_dropdown_get_option_count(dd) && options && *options; i++) {
         char text[64];
-        const char* options = lv_dropdown_get_options(dd);
-        for (uint32_t j = 0; j < i && options && *options; j++) {
-            options = strchr(options, '\n');
-            if (options) options++;
-        }
-        if (options == NULL || !*options) break;
         uint32_t len = 0;
         while (options[len] && options[len] != '\n' && len < sizeof(text) - 1) len++;
         memcpy(text, options, len);
         text[len] = '\0';
-        const lv_font_t* font = i < 9 && prv_font_previews[i] ? prv_font_previews[i] : base;
+        const char* next = strchr(options, '\n');
+        options = next ? next + 1 : NULL;
         lv_draw_label_dsc_t dsc;
         lv_draw_label_dsc_init(&dsc);
-        dsc.font = font;
+        dsc.font = i < 9 && prv_font_previews[i] ? prv_font_previews[i] : base;
         dsc.color = lv_obj_get_style_text_color(label, 0);
         dsc.text = text;
         dsc.text_local = true;
         lv_area_t line = { area.x1, area.y1 + (int32_t)i * pitch,
                            area.x2, area.y1 + (int32_t)i * pitch + pitch - 1 };
-        lv_draw_label(layer, &dsc, &line);
+        lv_draw_label(lv_event_get_layer(e), &dsc, &line);
     }
 }
 
@@ -1235,7 +1225,12 @@ static void prv_font_dd_cb(lv_event_t* e)
 			strcpy(font_names[i], name);	//TODO: Make safer, stm32cube ide string.h doesnt have strcpy_s.
 		}
 	}
-	if (name != NULL)
+	for (uint32_t i = 0; i < PRV_FONT_ITEM_COUNT; i++) {
+        uint32_t selected = lv_dropdown_get_selected(prv_font_name_dd[i]);
+        if (selected < 9 && prv_font_previews[selected])
+            lv_obj_set_style_text_font(prv_font_name_dd[i], prv_font_previews[selected], 0);
+    }
+    if (name != NULL)
 	{
 		lv_free(name);
 	}
@@ -1492,12 +1487,10 @@ lv_obj_t* ui_gauge_style_editor_create(ui_gauges_style_t* style, const ui_gauge_
 		return NULL;
 	}
 	prv_init_styles();
-    if (prv_font_previews[0] == NULL) {
-        const char* names[] = { "Default", "Museo Bold", "Museo Moderno", "Orbitron",
-                                "Space Grotesk", "Press Start", "Digital Italic", "Roboto", "Sansation" };
-        for (uint32_t i = 0; i < 9; i++)
-            prv_font_previews[i] = cg_fonts_get_builtin_font(names[i], 20);
-    }
+    const char* names[] = {"Museo Bold", "Museo Moderno", "Orbitron",
+            "Space Grotesk", "Press Start", "Digital Italic", "Roboto", "Sansation" };
+    for (uint32_t i = 0; i < 9; i++)
+        prv_font_previews[i] = cg_fonts_get_builtin_font(names[i], 20);
 	prv_style = style;
 	prv_cbs = cbs;
 	prv_sanitize_style();
