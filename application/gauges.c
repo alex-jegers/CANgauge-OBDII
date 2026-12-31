@@ -1,9 +1,10 @@
 /**********     INCLUDES        **********/
+#include "ui/ui_checkboxes.h"
+#include "ui/ui_gauges.h"
 #include "gauges.h"
 #include "can/can_obd.h"
 #include "application/data_logger.h"
 #include "system/error_handler.h"
-#include "ui/ui_gauges.h"
 #include "file_mngr/file_mngr.h"
 #include "pwr_monitor.h"
 #include "version.h"
@@ -213,7 +214,7 @@ static void prv_create_gauge_select_btns()
 					{
 						txt = x->name;
 						lv_port_take_lvgl_mutex(portMAX_DELAY);
-						ui_gauges_create_gauge_checkbox(txt);
+						ui_checkboxes_create_cb(txt);
 						lv_port_give_lvgl_mutex();
 					}
 				}
@@ -223,7 +224,7 @@ static void prv_create_gauge_select_btns()
 			{
 				txt = y->name;
 				lv_port_take_lvgl_mutex(portMAX_DELAY);
-				ui_gauges_create_gauge_checkbox(txt);
+				ui_checkboxes_create_cb(txt);
 				lv_port_give_lvgl_mutex();
 			}
 		}
@@ -255,6 +256,9 @@ static void prv_gauge_event_cb(lv_event_t* e)
 	/*Stop the data logger. */
 	data_logger_stop_recording(&prv_data_logger_handle);
 	lv_obj_clean(lv_layer_top());
+
+	/* Load the checkboxes screen again. */
+	ui_checkboxes_load();
 }
 
 static uint8_t prv_load_gauges(char* str[4], uint8_t num_gauges)
@@ -299,31 +303,9 @@ static uint8_t prv_load_gauges(char* str[4], uint8_t num_gauges)
 
 			/* Check to see if the checkbox text matches the PID text.
 			 * This was already checked if it's nested but whatevuh. */
-			if (strcmp(x->name, txt) == 0) {
-				/* For gauges on the right side of the screen we want to swap the min and max values. */
-				if ((g % 2) != 0)
-				{
-					if ((num_gauges == 3) && (g == 1))
-					{
-						ui_gauges_create_gauge(txt, x->units, x->min, x->max, g);
-					}
-					else
-					{
-						ui_gauges_create_gauge(txt, x->units, x->max, x->min, g);
-					}
-
-				}
-				else
-				{
-					if ((num_gauges == 3) && (g == 2))
-					{
-						ui_gauges_create_gauge(txt, x->units, x->max, x->min, g);
-					}
-					else
-					{
-						ui_gauges_create_gauge(txt, x->units, x->min, x->max, g);
-					}
-				}
+			if (strcmp(x->name, txt) == 0)
+			{
+				ui_gauges_create_gauge(txt, x->units, x->min, x->max, g);
 				active_param[g] = x;	//active_param tells the gauges task what's currently being displayed so it can process data.
 				rtn_val++;
 				break;
@@ -413,6 +395,8 @@ static void prv_gauge_view_btn_cb(lv_event_t* e)
 	/* Load the gauges into the UI and set the ISO15675 query on CAN. */
 	if (prv_load_gauges(str, num_gauges) == num_gauges)
 	{
+		/* This callback can be changed by the style editor so we have to set it again here. */
+		ui_gauges_set_gauge_single_clicked_cb(prv_gauge_event_cb);
 		ui_load_gauge_screen();
 	}
 }
@@ -468,7 +452,7 @@ static void prv_toggle_data_logging_cb(lv_event_t* e)
 		/* Create the recording label and LED. */
 		lv_obj_t* rec_container = lv_obj_create(lv_layer_top());
 		lv_obj_set_size(rec_container, 130, 60);
-		lv_obj_set_style_bg_color(rec_container, UI_COLOR_BLACK, LV_STATE_DEFAULT);
+		lv_obj_set_style_bg_color(rec_container, lv_color_hex(UI_COLOR_BLACK), LV_STATE_DEFAULT);
 		lv_obj_set_style_bg_opa(rec_container, 127, LV_STATE_DEFAULT);
 		lv_obj_align(rec_container, LV_ALIGN_TOP_MID, 0, 0);
 		lv_obj_set_style_border_width(rec_container, 0, LV_STATE_DEFAULT);
@@ -480,11 +464,11 @@ static void prv_toggle_data_logging_cb(lv_event_t* e)
 		lv_label_set_text(lbl, "Rec.");
 		lv_obj_set_style_text_font(lbl, &lv_font_montserrat_20, LV_STATE_DEFAULT);
 		lv_obj_align(lbl, LV_ALIGN_LEFT_MID, 0, 0);
-		lv_obj_set_style_text_color(lbl, UI_COLOR_WHITE, LV_STATE_DEFAULT);
+		lv_obj_set_style_text_color(lbl, lv_color_hex(UI_COLOR_WHITE), LV_STATE_DEFAULT);
 
 		lv_obj_t* led = lv_led_create(rec_container);
 		lv_obj_set_size(led, 6, 6);
-		lv_led_set_color(led, UI_COLOR_RED);
+		lv_led_set_color(led, lv_color_hex(UI_COLOR_RED));
 		lv_led_set_brightness(led, LV_LED_BRIGHT_MAX);
 		lv_obj_align(led, LV_ALIGN_RIGHT_MID, 0, 0);
 	}

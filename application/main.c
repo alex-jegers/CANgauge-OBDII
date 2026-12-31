@@ -8,7 +8,7 @@
 int main(void)
 {
 	/* Configures the clocks to run at full speed in full power mode. */
- 	rcc_main_clock_config();
+  	rcc_main_clock_config();
 
 	/* Initializes the external SDRAM. */
 	fmc_init_sdram();
@@ -23,9 +23,6 @@ int main(void)
 
    	/* Enable the battery monitor. */
    	pwr_monitor_run(3);
-
-   	/* Start the file manager task. */
-   	file_mngr_run();
 
 	/* Load the menu screen. */
 	system_set_application_init_cb(cg_obd_initialize);

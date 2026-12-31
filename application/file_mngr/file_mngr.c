@@ -224,7 +224,7 @@ static void prv_display_data()
     uint8_t num_cols = file_mngr_csv_get_num_cols(line);
 
     /* Start at 1 bc the first column should always just be "Time (ms)". */
-    const lv_color_t color_lut[4] = { UI_COLOR_RED, UI_COLOR_BLUE, UI_COLOR_WHITE, UI_COLOR_LIGHT_RED };
+    const lv_color_t color_lut[4] = { lv_color_hex(UI_COLOR_RED), lv_color_hex(UI_COLOR_BLUE), lv_color_hex(UI_COLOR_WHITE), lv_color_hex(UI_COLOR_LIGHT_RED) };
     float* data_arr;		//*data_arr has to be freed after prv_convert_csv_to_array.
     uint32_t num_rows;
     /* Set the time base. */
