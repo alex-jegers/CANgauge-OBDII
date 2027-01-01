@@ -423,6 +423,7 @@ void ui_graph_init(lv_obj_t* parent)
 	lv_obj_set_style_bg_color(prv_chart, lv_color_hex(UI_COLOR_BLACK), 0);
 	lv_obj_set_style_border_color(prv_chart, lv_color_hex(UI_COLOR_GRAY), 0);
 	lv_obj_set_style_line_color(prv_chart, lv_color_hex(UI_COLOR_GRAY), 0);
+	lv_obj_set_style_line_width(prv_chart, 2, LV_PART_ITEMS);
 	lv_obj_set_style_size(prv_chart, 0, 0, LV_PART_INDICATOR);
 	lv_chart_set_type(prv_chart, LV_CHART_TYPE_LINE);
 	lv_obj_set_style_pad_top(prv_chart, 25, LV_STATE_DEFAULT);
